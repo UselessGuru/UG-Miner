@@ -972,11 +972,11 @@
       document.getElementById('ShowColumnEarningsBias').disabled = !(document.getElementById('ShowConsole').checked);
       document.getElementById('ShowColumnHashrate').disabled = !(document.getElementById('ShowConsole').checked);
       document.getElementById('ShowColumnMinerFee').disabled = !(document.getElementById('ShowConsole').checked);
-      document.getElementById('ShowColumnProfit').disabled = !(document.getElementById('ShowConsole').checked);
-      document.getElementById('ShowColumnProfitBias').disabled = !(document.getElementById('ShowConsole').checked);
+      document.getElementById('ShowColumnPoolFee').disabled = !(document.getElementById('ShowConsole').checked);
       document.getElementById('ShowColumnPowerConsumption').disabled = !(document.getElementById('ShowConsole').checked);
       document.getElementById('ShowColumnPowerCost').disabled = !(document.getElementById('ShowConsole').checked);
-      document.getElementById('ShowColumnPoolFee').disabled = !(document.getElementById('ShowConsole').checked);
+      document.getElementById('ShowColumnProfit').disabled = !(document.getElementById('ShowConsole').checked);
+      document.getElementById('ShowColumnProfitBias').disabled = !(document.getElementById('ShowConsole').checked);
       document.getElementById('ShowColumnUser').disabled = !(document.getElementById('ShowConsole').checked);
       if (!(document.getElementById('ShowConsole').checked)) {
         document.getElementById('LegacyGUI').checked = true;
@@ -996,9 +996,9 @@
     if (config.ShowColumnEarningsBias) document.getElementById('ShowColumnEarningsBias').checked = true;
     if (config.ShowColumnHashrate) document.getElementById('ShowColumnHashrate').checked = true;
     if (config.ShowColumnMinerFee) document.getElementById('ShowColumnMinerFee').checked = true;
+    if (config.ShowColumnPoolFee) document.getElementById('ShowColumnPoolFee').checked = true;
     if (config.ShowColumnProfit) document.getElementById('ShowColumnProfit').checked = true;
     if (config.ShowColumnProfitBias) document.getElementById('ShowColumnProfitBias').checked = true;
-    if (config.ShowColumnPoolFee) document.getElementById('ShowColumnPoolFee').checked = true;
     if (config.ShowColumnPowerConsumption) document.getElementById('ShowColumnPowerConsumption').checked = true;
     if (config.ShowColumnPowerCost) document.getElementById('ShowColumnPowerCost').checked = true;
     if (config.ShowColumnUser) document.getElementById('ShowColumnUser').checked = true;
@@ -1239,7 +1239,7 @@
 
         // General settings
         config.WorkerName = document.getElementById('WorkerName').value.toString().trim();
-        if (document.getElementById('WorkerName').trim().length < 1) config.WorkerName = document.getElementById('WorkerName').value = 'WorkerName';
+        if (config.WorkerName.length < 1) config.WorkerName = document.getElementById('WorkerName').value = 'WorkerName';
         if (document.getElementById('StartupMode').value.match('Idle|Paused|Running')) config.StartupMode = document.getElementById('StartupMode').value;
         else config.StartupMode = 'Idle';
         config.IdleDetection = document.getElementById('IdleDetection').checked;
