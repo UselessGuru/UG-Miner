@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 Product:        UG-Miner
 File:           \Includes\BalancesTracker.ps1
 Version:        6.9.3
-Version date:   2026/11/28
+Version date:   2026/12/05
 #>
 
 using module .\Include.psm1

@@ -553,13 +553,12 @@
       $('<div>', { id: 'newwallet' }).appendTo(walletscontainer);
         $('<input>', { type: 'text', title: 'Enter crypto currency', id: 'newwalletcurrency', size: 2, minlength: 1, maxlength: 10, style: 'text-transform:uppercase;' }).appendTo(newwallet);
         $('<input>', { type: 'text', title: 'Enter wallet address', id: 'newwalletaddress', size: 64, minlength: 2, maxlength: 100, style: 'margin-left:6px;' }).appendTo(newwallet);
-        $('<button/>', { text: '✔', title: 'Add currency to wallet list\n\nNote: Currencies must be unique', type: 'button', class: 'btn btn-light btn-sm storenewwalletbutton', id: 'btn-storenewwallet', style: 'margin-left:6px; height:28px;' }).appendTo(newwallet);
+        $('<button/>', { text: '✔', title: 'Add currency to wallet list', type: 'button', class: 'btn btn-light btn-sm storenewwalletbutton', id: 'btn-storenewwallet', style: 'margin-left:6px; height:28px;' }).appendTo(newwallet);
         $('<button/>', { text: '✖', title: 'Remove currency from wallet list', type: 'button', class: 'btn btn-light btn-sm cancelnewwalletbutton', id: 'btn-cancelnewwallet', style: 'margin-left:6px; height:28px;' }).appendTo(newwallet);
       $('<div/>').appendTo(walletscontainer);
       document.getElementById('btn-addwallet').disabled = true;
       document.getElementById('btn-storenewwallet').disabled = true;
       document.getElementById('save-button').disabled = true;
-      document.getElementById('reset-button').disabled = true;
 
       // Store new wallet
       $('.storenewwalletbutton').click(function () {
@@ -589,10 +588,26 @@
       });
 
       $('#newwalletcurrency').on('input', function() {
-        document.getElementById('btn-storenewwallet').disabled = !document.getElementById('newwalletcurrency').value.toString().trim() || !document.getElementById('newwalletaddress').value.toString().trim() || config.Wallets.hasOwnProperty(document.getElementById('newwalletcurrency').value.toUpperCase());
+        if (document.getElementById('newwalletcurrency').value.toString().trim().length < 2 || document.getElementById('newwalletaddress').value.toString().trim().length < 2 || config.Wallets.hasOwnProperty(document.getElementById('newwalletcurrency').value.toUpperCase())) {
+          document.getElementById('btn-storenewwallet').disabled = true;
+          document.getElementById('btn-storenewwallet').style.color = "red";
+          document.getElementById('btn-storenewwallet').title = "Can not add currency.\n\nCurrency is not unique, or name or address in invalid.";
+        } else { 
+          document.getElementById('btn-storenewwallet').disabled = false;
+          document.getElementById('btn-storenewwallet').style.color = "black";
+          document.getElementById('btn-storenewwallet').title = "Add currency to the list.";
+        }
       });
       $('#newwalletaddress').on('input', function(){
-        document.getElementById('btn-storenewwallet').disabled = !document.getElementById('newwalletcurrency').value.toString().trim() || !document.getElementById('newwalletaddress').value.toString().trim() || config.Wallets.hasOwnProperty(document.getElementById('newwalletcurrency').value.toUpperCase());
+        if (document.getElementById('newwalletcurrency').value.toString().trim().length < 2 || document.getElementById('newwalletaddress').value.toString().trim().length < 2 || config.Wallets.hasOwnProperty(document.getElementById('newwalletcurrency').value.toUpperCase())) {
+          document.getElementById('btn-storenewwallet').disabled = true;
+          document.getElementById('btn-storenewwallet').style.color = "red";
+          document.getElementById('btn-storenewwallet').title = "Can not add currency.\n\nCurrency is not unique, or name or address in invalid.";
+        } else { 
+          document.getElementById('btn-storenewwallet').disabled = false;
+          document.getElementById('btn-storenewwallet').style.color = "black";
+          document.getElementById('btn-storenewwallet').title = "Add currency to the list.";
+        }
       });
 
       // Cancel new wallet
@@ -600,7 +615,6 @@
         document.getElementById('newwallet').remove();
         document.getElementById('btn-addwallet').disabled = false;
         document.getElementById('save-button').disabled = false;
-        document.getElementById('reset-button').disabled = false;
       });
     });
 
@@ -773,9 +787,9 @@
           };
           $('<input/>', { type: 'checkbox', class: 'toggle-switch', id: ('pool-' + poolvariant).toLowerCase(), style: 'margin-left: 0px;' }).appendTo(poolscontainer);
           $('<label/>', { for: ('pool-' + poolvariant).toLowerCase(), text: poolvariant, title: title, style: 'margin-left: 5px; line-height: 75%;' }).appendTo(poolscontainer);
-          if (poolbasename != "kryptex" && poolbasename == poolvariant.toLowerCase()) {
+          if (poolbasename != "kryptex" && poolbasename === poolvariant.toLowerCase()) {
             $('<input/>', { type: 'checkbox', class: 'switch', id: ('PoolBalanceTracker-' + poolvariant), disabled: (config.BalancesTrackerPollInterval <= 0), checked: !(config.BalancesTrackerExcludePools.map((poolname) => { return poolname.toLowerCase() }).includes(poolbasename)), title: "Enable / disable balances tracker for this pool\n\n(requires balances tracker to be running)", style: 'position: absolute; left: 50%; margin-top: 0.14rem;' }).appendTo(poolscontainer);
-            if (poolbasename == "nicehash") {
+            if (poolbasename === "nicehash") {
               $('<label/>', { for: ('PoolBalanceTracker-' + poolvariant).toLowerCase(), text: "Track balances", title: "Enable / disable balances tracker for this pool\n\n(requires balances tracker to be running, and NiceHash API key, secret and organization Id configured)", style: 'position: absolute; left: calc(50% + 20px); padding-top: 0.1rem;' }).appendTo(poolscontainer);
             } else {
               $('<label/>', { for: ('PoolBalanceTracker-' + poolvariant).toLowerCase(), text: "Track balances", title: "Enable / disable balances tracker for this pool\n\n(requires balances tracker to be running)", style: 'position: absolute; left: calc(50% + 20px); padding-top: 0.1rem;' }).appendTo(poolscontainer);
@@ -973,7 +987,7 @@
 
     if (config.ShowPoolBalances) document.getElementById('ShowPoolBalances').checked = true;
     if (config.ShowAllOptimalMiners) document.getElementById('ShowAllOptimalMiners').checked = true;
-    if (config.UIstyle.trim().toLowerCase() == 'full') document.getElementById('UIstyle').value = 'full';
+    if (config.UIstyle.trim().toLowerCase() === 'full') document.getElementById('UIstyle').value = 'full';
     else document.getElementById('UIstyle').value = 'light';
     if (config.ShowColumnAccuracy) document.getElementById('ShowColumnAccuracy').checked = true;
     if (config.ShowColumnCoinName) document.getElementById('ShowColumnCoinName').checked = true;
@@ -1027,7 +1041,7 @@
       timeout: 3,
       url: '/functions/mining/getstatus',
       success: function(result) {
-        if (result == 'FreshConfig') {
+        if (result === 'FreshConfig') {
           $('.modal-title').text('UG-Miner has no saved configuration');
           $(".modal-body").html("Edit your settings and save the configuration.&#10;&#10;Start making money by clicking 'Start mining'.&#10;&#10;Happy mining!"); 
           $('#myModal').modal({ show: true });
@@ -1225,7 +1239,7 @@
 
         // General settings
         config.WorkerName = document.getElementById('WorkerName').value.toString().trim();
-        if ((document.getElementById('WorkerName').value) == '') config.WorkerName = document.getElementById('WorkerName').value = 'WorkerName';
+        if (document.getElementById('WorkerName').trim().length < 1) config.WorkerName = document.getElementById('WorkerName').value = 'WorkerName';
         if (document.getElementById('StartupMode').value.match('Idle|Paused|Running')) config.StartupMode = document.getElementById('StartupMode').value;
         else config.StartupMode = 'Idle';
         config.IdleDetection = document.getElementById('IdleDetection').checked;
@@ -1386,7 +1400,7 @@
           $('.modal-body').html('Cannot save configuration - you must set the region.');
           $('body').css('cursor', 'default');
           $('#myModal').modal({ show: true });
-        } else if (config.NiceHashWallet == config.Wallets.BTC) {
+        } else if (config.NiceHashWallet === config.Wallets.BTC) {
           // NiceHash wallet
           $('.modal-title').html('Error: Invalid configuration');
           $('.modal-body').html('Cannot save configuration - NiceHash address must be different from your general BTC wallet.');
@@ -1398,7 +1412,7 @@
           $('.modal-body').html('Cannot save configuration - you must select at least one mining device.');
           $('body').css('cursor', 'default');
           $('#myModal').modal({ show: true });
-        } else if (config.NiceHashWallet == config.Wallets.BTC) {
+        } else if (config.NiceHashWallet === config.Wallets.BTC) {
           // NiceHash wallet
           $('.modal-title').html('Error: Invalid configuration');
           $('.modal-body').html('Cannot save configuration - NiceHash address must be different from your general BTC wallet.');

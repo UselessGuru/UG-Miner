@@ -27,6 +27,7 @@
   "BC2": "SHA256",
   "BC3": "Sha3256t",
   "BCA": "SHA256",
+  "BCBO": "X16rv2",
   "BCH": "SHA256",
   "BCH2": "SHA256",
   "BEAM": "BeamV3",

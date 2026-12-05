@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\LegacyGUI.psm1
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
 [Void][System.Reflection.Assembly]::Load("System.Windows.Forms")
@@ -403,7 +403,7 @@ function Update-TabControl {
                         $ChartArea.AxisX.Maximum = $Datasource.Labels.Count + 1
                         $ChartArea.AxisX.Minimum = 0
                         $ChartArea.AxisY.Interval = [Math]::Ceiling(($Datasource.DaySum | Measure-Object -Maximum).Maximum / 4)
-                        $ChartArea.AxisY.LabelAutoFitStyle = $ChartArea.AxisY.labelAutoFitStyle - 4
+                        $chartArea.AxisY.LabelStyle.Format = "0.$('0' * $Session.Config.DecimalsMax);-0.$('0' * $Session.Config.DecimalsMax);0.$('0' * $Session.Config.DecimalsMax)"
                         $ChartArea.AxisY.MajorGrid.Enabled = $true
                         $ChartArea.AxisY.MajorGrid.LineColor = [System.Drawing.Color]::FromArgb(255, 255, 255, 255) #"#FFFFFF"
                         $ChartArea.AxisY.Title = $Session.Config.FIATcurrency

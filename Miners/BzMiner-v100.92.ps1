@@ -17,24 +17,21 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
-# Added BitcoBoost (BCBO, X16RV2) mining on NVIDIA, AMD, Intel and Apple GPUs and on CPU
-# BitcoBoost can be solo mined against your own node with an http:// pool URL
-# Pearl is about 1% more efficient (TH/W) on RTX 30 cards
-# CryptoNight is faster and more stable on RDNA 1 and 2 cards
-# NVIDIA core voltage is shown on Linux and in the web dashboard
-# --oc-lock-core-voltage works on Linux and holds the voltage while mining
-# --oc-core-voltage-offset works on NVIDIA cards and never undervolts further than asked
-# A dense language model on two cards runs tensor parallel, several times faster with many users
-# added support for glm and deepseek models for llm inference
-# added support for exl3 models
+# Pearl is about 3.3 times faster on the H100 PCIe, and faster on H100 NVL, H200 and MIG partitions
+# NVIDIA voltage and crossbar settings go back to stock after a GPU fault, crash or kill
+# --oc-lock-memory-clock 405 stays locked while mining on Windows NVIDIA cards
+# Overclocks apply faster at startup on multi-GPU rigs
+# Fixed: MoneroOcean could submit stale shares after an algorithm switch
+# Fixed: a core voltage lock could halt an RTX PRO 6000 on drivers older than 600
+# The startup log names any NVIDIA card that CUDA did not find
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ "AMD", "CPU", "INTEL" -contains $_.Type -or ($_.OpenCL.ComputeCapability -ge "5.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"460.27.03") })) { return }
 
-$URL = "https://github.com/bzminer/bzminer/releases/download/v100.84/bzminer_v100.84_windows.zip"
+$URL = "https://github.com/bzminer/bzminer/releases/download/v100.92/bzminer_v100.92_windows.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\bzminer.exe"
 $DeviceEnumerator = "Bus"

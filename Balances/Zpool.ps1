@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Balances\Zpool.ps1
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName

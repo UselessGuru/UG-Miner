@@ -17,16 +17,18 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
-# Added algorithm 'neb' (Neural Engine Byte) for NVIDIA GPUS, fee 1.5%*
-# Added parameter '--hashrate-report-interval'
+# Added algorithm 'neb' (Neural Engine Byte) for AMD GPUS
+# Efficiency improvements on algorithm 'pearlhash' for NVIDIA 2000, 3000, 4000 and 5000 GPUs
+# Improved efficiency fine-tuner on NVIDIA GPUs*
+# Bug fixes
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "CPU" -or $_.Type -eq "INTEL" -or ($_.Type -eq "AMD" -and $_.Architecture -notmatch "GCN[1-3]" -and $_.OpenCL.ClVersion -match "OpenCL C [2\.\d+]") -or ($_.OpenCL.ComputeCapability -gt "5.0" -and $_.OpenCL.DriverVersion -ge "510.00") })) { return }
 
-$URL = "https://github.com/doktor83/SRBMiner-Multi/releases/download/3.9.1/SRBMiner-Multi-3-9-1-win64.zip"
+$URL = "https://github.com/doktor83/SRBMiner-Multi/releases/download/3.9.3/SRBMiner-Multi-3-9-3-win64.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\SRBMiner-MULTI.exe"
 $DeviceEnumerator = "Type_Vendor_Slot"
@@ -61,6 +63,7 @@ $Algorithms = @(
     @{ Algorithms = @("KawPow", "");                    Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(90, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm kawpow") }
     @{ Algorithms = @("Lyra2v2Webchain", "");           Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(30, 30);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm lyra2v2_webchain") }
     @{ Algorithms = @("MeowPow", "");                   Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(75, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm meowpow") }
+    @{ Algorithms = @("Nebius", "");                    Type = "AMD"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm neb") }
     @{ Algorithms = @("OggPoW", "");                    Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm oggpow") }
     @{ Algorithms = @("Parano1d", "");                  Type = "AMD"; Fee = @(0.02);           MinMemGiBfree = 2;    WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm noid") }
     @{ Algorithms = @("PearlHash", "");                 Type = "AMD"; Fee = @(0.02);           MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = "^Other$|^GCN\d$|^RDNA2$"; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm pearlhash") }

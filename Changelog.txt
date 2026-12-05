@@ -1,3 +1,14 @@
+Changelog UG-Miner 6.9.10 2026/11/??
+====================================
+
+Improvements:
+- Pool 'MiningDutch' now supports SSL encryption
+
+Miner changes:
+- BzMiner-v100.90
+- SRBMinerMulti-v3.9.2 (update)
+
+
 Changelog UG-Miner 6.9.9 2026/11/28
 ===================================
 

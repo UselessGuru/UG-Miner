@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
 $Global:DebugPreference       = "SilentlyContinue"
@@ -1628,7 +1628,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.9
+    # ZPool24hr & ZPoolPlus removed in v6.9.10
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"
@@ -2118,7 +2118,9 @@ function Set-Stat {
             # Native direct disk flush
             [System.IO.File]::WriteAllText("$PWD\Stats\$Name.txt", $JsonTemplate)
         }
-        catch { if ($Error) { $Error.Remove($Error[0]) } }
+        catch { 
+            if ($Error) { $Error.Remove($Error[0]) }
+        }
         finally { 
             $Mutex.ReleaseMutex()
         }
@@ -2470,12 +2472,12 @@ function Get-Device {
                 )
             }
 
-            $Device.Id = [UInt16]$Id
-            $Device.Type_Id = [UInt16]$Type_Id.($Device.Type)
-            $Device.Vendor_Id = [UInt16]$Vendor_Id.($Device.Vendor)
+            $Device.Id             = [UInt16]$Id
+            $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+            $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
             $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
 
-            $Device.Name = "$($Device.Type)#$('{0:D2}' -f $Device.Type_Id)"
+            $Device.Name  = "$($Device.Type)#$('{0:D2}' -f $Device.Type_Id)"
             $Device.Model = (($Device.Model -split " " -replace "Processor", "CPU" -replace "Graphics", "GPU") -notmatch $Device.Type -notmatch $Device.Vendor -notmatch "@" -notmatch ".*[MG]Hz") -join " " -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "^\s*" -replace "[^ A-Z0-9\.]" -replace " \s+" -replace "\s*$"
 
             if (-not $Type_Vendor_Id.($Device.Type)) { $Type_Vendor_Id.($Device.Type) = @{ } }
@@ -2534,9 +2536,9 @@ function Get-Device {
                 )
             }
 
-            $Device.Id = [UInt16]$Id
-            $Device.Type_Id = [UInt16]$Type_Id.($Device.Type)
-            $Device.Vendor_Id = [UInt16]$Vendor_Id.($Device.Vendor)
+            $Device.Id             = [UInt16]$Id
+            $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+            $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
             $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
 
             # Unsupported devices start from DeviceID 100 (to not disrupt device order when running in a Citrix or RDP session)
@@ -2602,9 +2604,9 @@ function Get-Device {
                     )
                 }
 
-                $Device.Id = [UInt16]$Id
-                $Device.Type_Id = [UInt16]$Type_Id.($Device.Type)
-                $Device.Vendor_Id = [UInt16]$Vendor_Id.($Device.Vendor)
+                $Device.Id             = [UInt16]$Id
+                $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+                $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
                 $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
 
                 # Unsupported devices start from DeviceID 100 (to not disrupt device order when running in a Citrix or RDP session)
@@ -3215,9 +3217,9 @@ function Update-AllDAGdata {
     }
 
     # ZPool also supplies SCC DAG data
-    if ($Session.Config.PoolName -notmatch "ZPool.*") { 
+    $Currency = "SCC"
+    if (-not $Session.BrainData.ZPool.Where{ $_.Currency -eq $Currency }) { 
         # Update on script start, once every 24hrs or if unable to get data from source on last attempt
-        $Currency = "SCC"
         if ($Session.CurrencyAlgorithm[$Currency]) { 
             $URL = "https://www.coinexplorer.net/api/v1/SCC/block/latest"
             if ($DAGdata.Currency.$Currency.Updated -lt $Session.ScriptStartTime.AddMinutes(-3) -or $DAGdata.Updated.$URL -lt [DateTime]::Now.ToUniversalTime().AddDays(-1)) { 
@@ -3262,9 +3264,9 @@ function Update-AllDAGdata {
     }
 
     # ZPool also supplies PHI DAG data
-    if ($Session.Config.PoolName -notmatch "^ZPool.*") { 
+    $Currency = "PHI"
+    if (-not $Session.BrainData.ZPool.Where{ $_.Currency -eq $Currency }) { 
         # Update on script start, once every 24hrs or if unable to get data from source on last attempt
-        $Currency = "PHI"
         if ($Session.CurrencyAlgorithm[$Currency]) { 
             $URL = "https://explorer.phicoin.net/api/getblockcount"
             if ($DAGdata.Currency.$Currency.Updated -lt $Session.ScriptStartTime.AddMinutes(-3) -or $DAGdata.Updated.$URL -lt [DateTime]::Now.ToUniversalTime().AddDays(-1)) { 
@@ -3308,9 +3310,9 @@ function Update-AllDAGdata {
 
     # Zpool also supplies MEWC DAG data
     # pool.rplant.xyz also provides DAG information
-    if ($Session.Config.PoolName -notmatch "^ZPool.+") { 
+    $Currency = "MEWC"
+    if (-not $Session.BrainData.ZPool.Where{ $_.Currency -eq $Currency }) { 
         # Update on script start, once every 24hrs or if unable to get data from source on last attempt
-        $Currency = "MEWC"
         if ($Session.CurrencyAlgorithm[$Currency]) { 
             $URL = "https://api.mewccrypto.com/mining-info"
             if ($DAGdata.Currency.$Currency.Updated -lt $Session.ScriptStartTime.AddMinutes(-3) -or $DAGdata.Updated.$URL -lt [DateTime]::Now.ToUniversalTime().AddDays(-1)) { 

@@ -3,7 +3,7 @@
 UG-Miner monitors mining pools in real-time in order to find the most profitable algorithm  
 and runs the most profitable miner.
 
-Version 6.9.9 / Updated 2026/11/28
+Version 6.9.10 / Updated 2026/12/05
 
 Copyright (c) 2018-2026 UselessGuru
 

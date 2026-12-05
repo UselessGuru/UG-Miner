@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Pools\MiningDutch.ps1
-Version:        6.9.9
-Version date:   2026/11/28
+Version:        6.9.10
+Version date:   2026/12/05
 #>
 
 param(
@@ -88,7 +88,7 @@ if ($DivisorMultiplier -and $PriceField) {
                     Name                     = $Name
                     Pass                     = "$($PoolConfig.WorkerName),c=$PayoutCurrency"
                     Port                     = [UInt16]$Pool.port
-                    PortSSL                  = 0
+                    PortSSL                  = [UInt16]$Pool.port
                     PoolURL                  = "https://www.mining-dutch.nl/?page=pools"
                     Price                    = if ($null -eq $Pool.$PriceField) { [Double]::NaN } else { $Stat.Live }
                     Protocol                 = if ($Pool.AlgorithmNorm -match $Session.RegexAlgoIsEthash) { "ethstratum1" } elseif ($Pool.AlgorithmNorm -match $Session.RegexAlgoIsProgPow) { "stratum" } else { "" }
