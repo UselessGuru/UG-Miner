@@ -3,7 +3,7 @@
 UG-Miner monitors mining pools in real-time in order to find the most profitable algorithm  
 and runs the most profitable miner.
 
-Version 6.9.10 / Updated 2026/12/05
+Version 6.9.11 / Updated 2026/12/10
 
 Copyright (c) 2018-2026 UselessGuru
 
@@ -320,8 +320,8 @@ UI style automatically switches to full during benchmarking or when measuring po
 
 Windows 10.x and PowerShell Version 7.6.x or higher is required.
 
-UG-Miner works best with the latest PWSH version 7.7.0.  
-[Download the installer for version 7.7.0](https://github.com/PowerShell/PowerShell/releases/download/v7.6.9/PowerShell-7.7.0-win-x64.msi)  
+UG-Miner works best with the latest PWSH version 7.7.1.  
+[Download the installer for version 7.7.1](https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.msi)  
 
 Some miners may need 'Visual C+' runtime libraries. Download and extract  
 [Visual C+ RunTimes](https://github.com/UselessGuru/UG-Miner-Extras/releases/download/Visual-C-Runtimes-All-in-One-Sep-2019/Visual-C-Runtimes-All-in-One-Sep-2019.zip)  

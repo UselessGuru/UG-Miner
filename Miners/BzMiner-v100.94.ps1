@@ -17,21 +17,24 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.10
-Version date:   2026/12/05
+Version:        6.9.11
+Version date:   2026/12/10
 #>
 
-# Pearl is about 3.3 times faster on the H100 PCIe, and faster on H100 NVL, H200 and MIG partitions
-# NVIDIA voltage and crossbar settings go back to stock after a GPU fault, crash or kill
-# --oc-lock-memory-clock 405 stays locked while mining on Windows NVIDIA cards
-# Overclocks apply faster at startup on multi-GPU rigs
-# Fixed: MoneroOcean could submit stale shares after an algorithm switch
-# Fixed: a core voltage lock could halt an RTX PRO 6000 on drivers older than 600
-# The startup log names any NVIDIA card that CUDA did not find
+# Pearl is faster on the RTX 50 series, about 7% on a Windows RTX 5090
+# Verus mines 30-60% faster on the CPU
+# NEB mines after from block 30420; earlier releases find no NEB shares after it
+# NVIDIA cards on CUDA 12 drivers (R570, R575) mine again
+# Quantus is faster on the RTX 5060 Ti, 5070, 5070 Ti, RTX 3060 Ti and CMP 170HX 40 GB
+# NEB optimizations
+# -a verushash works as another name for verus
+# A card paused by max_temp_c shows no hashrate while it cools
+# --dmon --oc-reset and the overclock leave deselected cards alone
+# Windows: the log explains a worker restart after a fast-fail
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ "AMD", "CPU", "INTEL" -contains $_.Type -or ($_.OpenCL.ComputeCapability -ge "5.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"460.27.03") })) { return }
 
-$URL = "https://github.com/bzminer/bzminer/releases/download/v100.92/bzminer_v100.92_windows.zip"
+$URL = "https://github.com/bzminer/bzminer/releases/download/v100.94/bzminer_v100.94_windows.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\bzminer.exe"
 $DeviceEnumerator = "Bus"

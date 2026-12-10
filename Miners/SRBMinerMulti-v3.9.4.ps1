@@ -17,14 +17,14 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.10
-Version date:   2026/12/05
+Version:        6.9.11
+Version date:   2026/12/10
 #>
 
-# Added algorithm 'neb' (Neural Engine Byte) for AMD GPUS
-# Efficiency improvements on algorithm 'pearlhash' for NVIDIA 2000, 3000, 4000 and 5000 GPUs
-# Improved efficiency fine-tuner on NVIDIA GPUs*
-# Bug fixes
+# Algorithm NEB ready for the hardfork at block 30420*
+# Improvements on algorithm 'quantus' for AMD GPUs
+# Devfee for algorithm 'panthera' is now 0%
+# Removed algorithm 'verushash'
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "CPU" -or $_.Type -eq "INTEL" -or ($_.Type -eq "AMD" -and $_.Architecture -notmatch "GCN[1-3]" -and $_.OpenCL.ClVersion -match "OpenCL C [2\.\d+]") -or ($_.OpenCL.ComputeCapability -gt "5.0" -and $_.OpenCL.DriverVersion -ge "510.00") })) { return }
 
@@ -63,7 +63,7 @@ $Algorithms = @(
     @{ Algorithms = @("KawPow", "");                    Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(90, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm kawpow") }
     @{ Algorithms = @("Lyra2v2Webchain", "");           Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(30, 30);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm lyra2v2_webchain") }
     @{ Algorithms = @("MeowPow", "");                   Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(75, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm meowpow") }
-    @{ Algorithms = @("Nebius", "");                    Type = "AMD"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm neb") }
+    @{ Algorithms = @("NebHash", "");                   Type = "AMD"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm neb") }
     @{ Algorithms = @("OggPoW", "");                    Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm oggpow") }
     @{ Algorithms = @("Parano1d", "");                  Type = "AMD"; Fee = @(0.02);           MinMemGiBfree = 2;    WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm noid") }
     @{ Algorithms = @("PearlHash", "");                 Type = "AMD"; Fee = @(0.02);           MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = "^Other$|^GCN\d$|^RDNA2$"; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm pearlhash") }
@@ -101,7 +101,7 @@ $Algorithms = @(
     @{ Algorithms = @("Lyra2v2Webchain", "");      Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm lyra2v2_webchain") }
 #   @{ Algorithms = @("Mike", "");                 Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 60);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm mike") } # No results in time
     @{ Algorithms = @("MinotaurX", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(40, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm minotaurx") }
-#   @{ Algorithms = @("Panthera"), "";             Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm panthera") } # Broken with 2.7.1
+#   @{ Algorithms = @("Panthera"), "";             Type = "CPU"; Fee = @(0);      WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm panthera") } # Broken with 2.7.1
     @{ Algorithms = @("RandomAlpha", "");          Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomalpha --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomC64", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomc64 --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomL", "");              Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randoml --Randomx-use-1gb-pages") }
@@ -117,7 +117,6 @@ $Algorithms = @(
     @{ Algorithms = @("RandomZQVX", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomzqvx --Randomx-use-1gb-pages") }
     @{ Algorithms = @("Rinhash", "");              Type = "CPU"; Fee = @(0.01);   WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm rinhash") }
     @{ Algorithms = @("SHA256mem", "");            Type = "CPU"; Fee = @(0.025);  WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm sha256mem") }
-    @{ Algorithms = @("VerusHash", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 20);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm verushash") }
     @{ Algorithms = @("YescryptR16", "");          Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 25);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm yescryptr16") }
     @{ Algorithms = @("YescryptR32", "");          Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 45);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm yescryptr32") }
     @{ Algorithms = @("YescryptR8", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 25);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm yescryptr8") }
@@ -156,7 +155,7 @@ $Algorithms = @(
     @{ Algorithms = @("HeavyHash", "");                 Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 2;    WarmupTimes = @(45, 30);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm heavyhash") } # FPGA
     @{ Algorithms = @("KawPow", "");                    Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(90, 30);  ExcludeGPUarchitectures = " "; ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm kawpow") }
     @{ Algorithms = @("MeowPow", "");                   Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm meowpow") }
-    @{ Algorithms = @("Nebius", "");                    Type = "INTEL"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm neb") }
+    @{ Algorithms = @("NebHash", "");                   Type = "INTEL"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm neb") }
     @{ Algorithms = @("NeuroMorph", "");                Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm neuromorph") }
     @{ Algorithms = @("OggPoW", "");                    Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm oggpow") }
     @{ Algorithms = @("PhiHash", "");                   Type = "INTEL"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(45, 30);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-nvidia --algorithm phihash") }
@@ -196,6 +195,7 @@ $Algorithms = @(
     @{ Algorithms = @("KawPow", "");                    Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(90, 20);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm kawpow") }
     @{ Algorithms = @("Lyra2v2Webchain", "");           Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(30, 30);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm lyra2v2_webchain") }
     @{ Algorithms = @("MeowPow", "");                   Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm meowpow") }
+    @{ Algorithms = @("NebHash", "");                   Type = "NVIDIA"; Fee = @(0.015);          MinMemGiBfree = 1.38; WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm neb") }
     @{ Algorithms = @("OggPoW", "");                    Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm oggpow") }
     @{ Algorithms = @("Parano1d", "");                  Type = "NVIDIA"; Fee = @(0.02);           MinMemGiBfree = 2;    WarmupTimes = @(60, 15);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-ams --disable-gpu-intel --algorithm noid") }
     @{ Algorithms = @("PearlHash", "");                 Type = "NVIDIA"; Fee = @(0.02);           MinMemGiBfree = 1.24; WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = "^Pascal$|^Turing$"; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm pearlhash") }

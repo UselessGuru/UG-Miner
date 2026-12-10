@@ -1,12 +1,27 @@
-Changelog UG-Miner 6.9.10 2026/11/??
+Changelog UG-Miner 6.9.11 2026/12/10
+====================================
+
+Changes:
+- Recommended PWSH version is now 7.7.1
+
+Miner changes:
+- BzMiner-v100.93 (update)
+- CcminerVerusCpu-v3.8.3 (removed, no longer working since Dec. 4th 2026 fork)
+- CcminerVerusGpu-v3.8.3 (removed, no longer working since Dec. 4th 2026 fork)
+- HellMiner-v0.59.1 (removed, no longer working since Dec. 4th 2026 fork)
+- SRBMinerMulti-v3.9.4 (update)
+- Wildrig-v1.0.8 beta (update)
+
+
+Changelog UG-Miner 6.9.10 2026/12/05
 ====================================
 
 Improvements:
 - Pool 'MiningDutch' now supports SSL encryption
 
 Miner changes:
-- BzMiner-v100.90
-- SRBMinerMulti-v3.9.2 (update)
+- BzMiner-v100.91 (update)
+- SRBMinerMulti-v3.9.3 (update)
 
 
 Changelog UG-Miner 6.9.9 2026/11/28

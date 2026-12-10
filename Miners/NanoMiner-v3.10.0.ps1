@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.10
-Version date:   2026/12/05
+Version:        6.9.11
+Version date:   2026/12/10
 #>
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "CPU" -or @("AMD", "INTEL") -contains $_.Type -or ($_.OpenCL.ComputeCapability -ge "5.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"455.23") })) { return }
@@ -43,7 +43,7 @@ $Algorithms = @(
 
 #   @{ Algorithm = "Randomx";    Type = "CPU"; Fee = @(0.02); WarmupTimes = @(45, 0); ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo Randomx" } # ASIC
     @{ Algorithm = "RandomNevo"; Type = "CPU"; Fee = @(0.02); WarmupTimes = @(45, 0); ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo RandomNEVO" }
-    @{ Algorithm = "VerusHash";  Type = "CPU"; Fee = @(0.02); WarmupTimes = @(69, 0); ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo Verushash" }
+#   @{ Algorithm = "VerusHash";  Type = "CPU"; Fee = @(0.02); WarmupTimes = @(69, 0); ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo Verushash" } # removed, no longer working since Dec. 4th 2026 fork
 
     @{ Algorithm = "EtcHash";            Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 1.08; WarmupTimes = @(45, 45); ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo Etchash" }
     @{ Algorithm = "Ethash";             Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 1.08; WarmupTimes = @(45, 0);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " -algo Ethash" }

@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.10
-Version date:   2026/12/05
+Version:        6.9.11
+Version date:   2026/12/10
 #>
 
 using module .\Include.psm1
@@ -964,7 +964,7 @@ try {
         foreach ($Miner in $Miners) {
             if ($Miner.Disabled) { [Void]$Miner.Reasons.Add("Disabled by user") }
             if (-not $Miner.Benchmark -and $Miner.Workers.Hashrate -contains 0)          { [Void]$Miner.Reasons.Add("0 h/s stat file") }
-            if (-not $Session.Config.PoolAllow0Price -and $Miner.Earnings -eq 0 )        { [Void]$Miner.Reasons.Add("Earnings -eq 0") }
+            elseif (-not $Session.Config.PoolAllow0Price -and $Miner.Earnings -eq 0 )    { [Void]$Miner.Reasons.Add("Earnings -eq 0") }
             if ($Session.Config.DisableMinersWithFee -and $Miner.Workers.Fee)            { [Void]$Miner.Reasons.Add("Config.DisableMinersWithFee") }
             if ($Session.Config.DisableSingleAlgoMining -and $Miner.Workers.Count -eq 1) { [Void]$Miner.Reasons.Add("Config.DisableSingleAlgoMining") }
             if ($Session.Config.DisableDualAlgoMining -and $Miner.Workers.Count -eq 2)   { [Void]$Miner.Reasons.Add("Config.DisableDualAlgoMining") }

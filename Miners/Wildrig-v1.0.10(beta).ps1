@@ -17,15 +17,15 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.10
-Version date:   2026/12/05
+Version:        6.9.11
+Version date:   2026/12/10
 #>
 
-# improved nebhash up to 20% on some blocks for NVIDIA and AMD gpu's
+# huge boost for nebhash for NVIDIA and AMD gpu's
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ ($_.Type -eq "AMD" -and $_.OpenCL.ClVersion -match "OpenCL C [1.2|2\.\d+]" -and $_.Architecture -notmatch "^GCN?$") -or $_.Type -eq "INTEL" -or ($_.OpenCL.ComputeCapability -ge "7.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"452.39.00" -and $_.Model -notmatch "^MX\d.+") })) { return }
 
-$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.7/wildrig-ng-windows-1.0.7.zip"
+$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.10/wildrig-ng-windows-1.0.10.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\wildrig-ng.exe"
 $DeviceEnumerator = "Type_Slot"
@@ -33,7 +33,7 @@ $DeviceEnumerator = "Type_Slot"
 $Algorithms = @(
     @{ Algorithm = "Autolykos2";  Type = "AMD"; Fee = @(0);    MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo autolykos2" }
     @{ Algorithm = "KawPow";      Type = "AMD"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo kawpow" }
-#   @{ Algorithm = "Nebius";      Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nebhash" } # only supports pool pearlhash.io
+#   @{ Algorithm = "NebHash";     Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nebhash" } # only supports pool pearlhash.io
     @{ Algorithm = "NexaPow";     Type = "AMD"; Fee = @(0.01); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nexapow" }
     @{ Algorithm = "Parano1d";    Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 1;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = "^RDNA1$"; ExcludePools = @(); Arguments = " --algo noid" }
 #   @{ Algorithm = "PearlHash";   Type = "AMD"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo pearlhash" } # https://github.com/andru-kun/wildrig-ng/issues/6, only supports pool pearlhash.xyz
@@ -55,7 +55,7 @@ $Algorithms = @(
 
     @{ Algorithm = "Autolykos2";  Type = "NVIDIA"; Fee = @(0);    MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo autolykos2" }
     @{ Algorithm = "KawPow";      Type = "NVIDIA"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo kawpow" }
-#   @{ Algorithm = "Nebius";      Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nebhash" } # only supports pool pearlhash.io
+#   @{ Algorithm = "NebHash";     Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nebhash" } # only supports pool pearlhash.io
     @{ Algorithm = "NexaPow";     Type = "NVIDIA"; Fee = @(0.01); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nexapow" }
     @{ Algorithm = "Parano1d";    Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 1;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = "^VOLTA$"; ExcludePools = @(); Arguments = " --algo noid" }
 #   @{ Algorithm = "PearlHash";   Type = "NVIDIA"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo pearlhash" } # https://github.com/andru-kun/wildrig-ng/issues/6, only supports pool pearlhash.xyz
