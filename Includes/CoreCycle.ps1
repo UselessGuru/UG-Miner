@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.11
-Version date:   2026/12/10
+Version:        6.9.12
+Version date:   2026/12/12
 #>
 
 using module .\Include.psm1
@@ -1592,8 +1592,8 @@ try {
 
                         # Stop miner, it has not provided hash rate on time
                         if ([DateTime]::Now.ToUniversalTime() -gt $Miner.BeginTime.AddSeconds($Miner.WarmupTimes[0]) -and $Miner.ValidDataSampleTimestamp -eq [DateTime]::MinValue) { 
-                            $Miner.StatusInfo = "$($Miner.Info) has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds"
-                            Write-Message -Level Error "Miner '$($Miner.Info)' has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
+                            $Miner.StatusInfo = "$($Miner.Info) stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds"
+                            Write-Message -Level Error "Miner '$($Miner.Info)' stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
                             $Miner.SetStatus([MinerStatus]::Failed)
                             $Session.MinersFailed += $Miner
                             $Session.EndCycleMessage = " prematurely (miner failed)"
@@ -1604,8 +1604,8 @@ try {
                         $Seconds = (($Miner.DataCollectInterval * 5), 10 | Measure-Object -Maximum).Maximum * $Miner.Algorithms.Count
                         # Miner stuck - no sample received in last 5 data collect intervals
                         if ($Miner.ValidDataSampleTimestamp -gt [DateTime]::MinValue -and [DateTime]::Now.ToUniversalTime() -gt $Miner.DataSampleTimestamp.AddSeconds($Seconds)) { 
-                            $Miner.StatusInfo = "$($Miner.Info) has not updated data for more than $Seconds seconds"
-                            Write-Message -Level Error "Miner '$($Miner.Info)' has not updated data for more than $Seconds seconds."
+                            $Miner.StatusInfo = "$($Miner.Info) stopped because it has not updated data for more than $Seconds seconds"
+                            Write-Message -Level Error "Miner '$($Miner.Info)' stopped because it has not updated data for more than $Seconds seconds."
                             $Miner.SetStatus([MinerStatus]::Failed)
                             $Session.MinersFailed += $Miner
                             $Session.EndCycleMessage = " prematurely (miner failed)"

@@ -17,33 +17,34 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-File:           \Includes\MinerAPIs\lolMiner.ps1
-Version:        6.9.11
-Version date:   2026/12/10
+File:           \Includes\MinerAPIs\CCminer.ps1
+Version:        6.9.12
+Version date:   2026/12/12
 #>
 
-[NoRunspaceAffinity()]
-class HellMiner : Miner { 
+# [NoRunspaceAffinity()]
+class HooMiner : Miner { 
     [Object]GetMinerData () { 
         $Timeout = 5 # seconds
         $Data = [PSCustomObject]@{ }
-        $Request = "http://127.0.0.1:$($this.Port)/stats"
+        $Request ="http://127.0.0.1:$($this.Port)/gpu"
 
         try { 
             $Data = Invoke-RestMethod -Uri $Request -Method GET -ConnectionTimeoutSeconds $Timeout -OperationTimeoutSeconds $Timeout -DisableKeepAlive 2>$null 3>$null 4>$null 5>$null 6>$null
-            if ($Error) { $Error.Remove($Error[0]) }
-            if ($null -eq $Data.total_mhs) { return $null }
+            if (-not $Data.total_hashrate) { return $null }
 
             $Hashrate = [PSCustomObject]@{ }
             $HashrateName = [String]$this.Algorithms[0]
-            $HashrateValue = [Double]($Data.total_mhs * [Math]::Pow(10, 6))
+            $HashrateValue = [Double]$Data.total_hashrate
+            if ($null -eq $HashrateValue) { return $null }
             $Hashrate | Add-Member @{ $HashrateName = $HashrateValue }
 
             $Shares = [PSCustomObject]@{ }
-            $SharesAccepted = [Int64]$Data.total_accepted
-            $SharesRejected = [Int64]$Data.total_rejected
-            $SharesInvalid = [Int64]0
+            $SharesAccepted = [Int64](($Data.shares.accepted | Measure-Object -Sum).Sum)
+            $SharesInvalid  = [Int64](($Data.shares.invalid | Measure-Object -Sum).Sum)
+            $SharesRejected = [Int64](($Data.shares.rejected | Measure-Object -Sum).Sum)
             $Shares | Add-Member @{ $HashrateName = @($SharesAccepted, $SharesRejected, $SharesInvalid, ($SharesAccepted + $SharesRejected + $SharesInvalid)) }
+
             $PowerConsumption = [Double]0
 
             if ($this.ReadPowerConsumption) { 
@@ -58,6 +59,7 @@ class HellMiner : Miner {
             }
         }
         catch { 
+            if ($_.Exception.Message -like "*No connection could be made*") { $_ = $null }
             return $null
         }
     }

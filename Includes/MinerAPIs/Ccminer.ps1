@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\MinerAPIs\CCminer.ps1
-Version:        6.9.11
-Version date:   2026/12/10
+Version:        6.9.12
+Version date:   2026/12/12
 #>
 
 # [NoRunspaceAffinity()]
@@ -44,8 +44,8 @@ class CcMiner : Miner {
 
             $Shares = [PSCustomObject]@{ }
             $SharesAccepted = [Int64](($Data.ACC | Measure-Object -Sum).Sum)
+            $SharesInvalid  = [Int64]0
             $SharesRejected = [Int64](($Data.REJ | Measure-Object -Sum).Sum)
-            $SharesInvalid = [Int64]0
             $Shares | Add-Member @{ $HashrateName = @($SharesAccepted, $SharesRejected, $SharesInvalid, ($SharesAccepted + $SharesRejected + $SharesInvalid)) }
 
             $PowerConsumption = [Double]0

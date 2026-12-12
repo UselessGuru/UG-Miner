@@ -1,3 +1,13 @@
+Changelog UG-Miner 6.9.12 2026/12/12
+====================================
+
+Miner changes:
+- BzMiner-v100.96 (update)
+- CcminerVerusCpu-v3.8.4 (update)
+- Hoominer-v0.6.0 (new)
+- Wildrig-v1.0.10 beta (update)
+
+
 Changelog UG-Miner 6.9.11 2026/12/10
 ====================================
 
