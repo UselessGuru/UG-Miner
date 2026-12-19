@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Pools\Kryptex.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 param(
@@ -67,6 +67,9 @@ foreach ($Pool in ($BrainData.Where{ $_.Updated -ge $Session.PoolDataCollectedTi
         [Void]$Reasons.Add("No wallet for [$Currency] or no Kryptex username")
         $User = ""
     }
+
+    # temp fix, price is 10x too small
+    if ($AlgorithmNorm -eq "PearlHash") { $Pool.estimated_profit_day *= 10 }
 
     $Key = "$($PoolVariant)_$($AlgorithmNorm)$(if ($Currency) { "-$Currency" })"
 

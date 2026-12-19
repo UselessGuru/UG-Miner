@@ -1,3 +1,19 @@
+Changelog UG-Miner 6.9.13 2026/12/19
+====================================
+
+Enhancements:
+- Core: Added warmup time counter to miner windows title
+
+Fixes:
+- Core / Includes.psm1: Function 'Clear-Miners' not stopping running miners
+
+Miner changes:
+- BzMiner-v100.99 (update)
+- SRBMinerMulti-v3.9.8 (update)
+- TeamBlackMiner-v2.50 (update)
+- Wildrig-v1.0.14 beta (update)
+
+
 Changelog UG-Miner 6.9.12 2026/12/12
 ====================================
 

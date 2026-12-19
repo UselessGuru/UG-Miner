@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 using module .\Include.psm1
@@ -1515,11 +1515,11 @@ try {
         # Ensure a full cycle on first loop
         if ($Session.CycleStarts.Count -eq 1) { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime().AddSeconds($Session.Config.Interval) }
 
+        $Now = [DateTime]::Now
+        $NextLoopStart = if ($Session.Config.DryRun -and $Session.Config.BenchmarkAllPoolAlgorithmCombinations) { $Now.AddSeconds(0.5) } else { $Now.AddSeconds(1) }
         do { 
-            # Ensure a 1 (0.5) second wait since loop start has passed
-            $Delay = if ($Session.Config.DryRun -and $Session.Config.BenchmarkAllPoolAlgorithmCombinations) { [DateTime]::Now.AddSeconds(0.5) } else { [DateTime]::Now.AddSeconds(1) }
-            while ([DateTime]::Now -le $Delay) { Start-Sleep -Milliseconds 50 }
-            Remove-Variable Delay
+            while ([DateTime]::Now -le $NextLoopStart) { Start-Sleep -Milliseconds 50 }
+            $Now = [DateTime]::Now
 
             try { 
                 foreach ($Miner in $Session.MinersRunning.Where{ $_.Status -ne [MinerStatus]::DryRun }) { 
@@ -1591,9 +1591,9 @@ try {
                         }
 
                         # Stop miner, it has not provided hash rate on time
-                        if ([DateTime]::Now.ToUniversalTime() -gt $Miner.BeginTime.AddSeconds($Miner.WarmupTimes[0]) -and $Miner.ValidDataSampleTimestamp -eq [DateTime]::MinValue) { 
+                        if ([DateTime]::Now.ToUniversalTime().AddSeconds( - $Miner.WarmupTimes[0]) -gt $Miner.BeginTime -and $Miner.ValidDataSampleTimestamp -eq [DateTime]::MinValue) { 
                             $Miner.StatusInfo = "$($Miner.Info) stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds"
-                            Write-Message -Level Error "Miner '$($Miner.Info)' stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
+                            Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
                             $Miner.SetStatus([MinerStatus]::Failed)
                             $Session.MinersFailed += $Miner
                             $Session.EndCycleMessage = " prematurely (miner failed)"
@@ -1605,7 +1605,7 @@ try {
                         # Miner stuck - no sample received in last 5 data collect intervals
                         if ($Miner.ValidDataSampleTimestamp -gt [DateTime]::MinValue -and [DateTime]::Now.ToUniversalTime() -gt $Miner.DataSampleTimestamp.AddSeconds($Seconds)) { 
                             $Miner.StatusInfo = "$($Miner.Info) stopped because it has not updated data for more than $Seconds seconds"
-                            Write-Message -Level Error "Miner '$($Miner.Info)' stopped because it has not updated data for more than $Seconds seconds."
+                            Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not updated data for more than $Seconds seconds."
                             $Miner.SetStatus([MinerStatus]::Failed)
                             $Session.MinersFailed += $Miner
                             $Session.EndCycleMessage = " prematurely (miner failed)"
@@ -1616,8 +1616,9 @@ try {
 
                     # Set process priority and window title
                     try { 
+                        [Void][Win32]::SetWindowText($Miner.Process.MainWindowHandle, ($Miner.StatusInfo + $(if ($Miner.SubStatus -eq "starting") { " [ - $($Miner.WarmupTimes[0] - [Int]([DateTime]::Now.ToUniversalTime() - $Miner.BeginTime).TotalSeconds) secs]" } elseif ($Miner.SubStatus -eq "warmingup") { " [ - $($Miner.WarmupTimes[1] - [Int](([DateTime]::Now.ToUniversalTime() - $Miner.ValidDataSampleTimestamp).TotalSeconds)) secs]" })))
                         $Miner.Process.PriorityClass = $Global:PriorityNames.($Miner.ProcessPriority)
-                        [Void][Win32]::SetWindowText($Miner.Process.MainWindowHandle, "$($Miner.StatusInfo)$(if ($Miner.SubStatus -eq "starting") { " [$($Miner.WarmupTimes -join "|")]" })")
+                        $Miner.ValidDataSampleTimestamp
                     }
                     catch { 
                         if ($Error) { $Error.Remove($Error[0]) }
@@ -1644,6 +1645,8 @@ try {
             # - end cycle message is set
             # - when not benchmarking: Interval time is over
         } while ($Session.NewMiningStatus -eq "Running" -and -not $Session.EndCycleMessage -and ([DateTime]::Now.ToUniversalTime() -le $Session.EndCycleTime -or $Session.MinersBenchmarkingOrMeasuring))
+
+        Remove-Variable NextLoopStart, Now
         #endregion
 
         # Set end cycle time to end brains loop to collect data

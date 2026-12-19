@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Pools\ZPool.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 param(

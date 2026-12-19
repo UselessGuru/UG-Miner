@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\MinerAPIs\lolMiner.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 [NoRunspaceAffinity()]
@@ -43,19 +43,18 @@ class TeamBlackMiner : Miner {
             $SharesRejected = [Int64]0
             $SharesInvalid = [Int64]0
 
-            foreach ($Pool in $this.Workers.Pool) { 
-                $Data.pool.PSObject.Properties.Name.ForEach{ 
-                    if ($null -eq $Data.pool.$_.total_hashrate) { return $null }
-                    if ($Data.pool.$_.url -eq $Pool.host) { 
-                        $HashrateName = [String]$Pool.Algorithm
-                        $HashrateValue = [Double]($Data.pool.$_.total_hashrate)
-                        $Hashrate | Add-Member @{ $HashrateName = $HashrateValue }
+            if (-not $Data.miner.total_hashrate) { return $null }
 
-                        $SharesAccepted = [Int64]($Data.pool.$_.total_accepted)
-                        $SharesRejected = [Int64]($Data.pool.$_.total_rejected)
-                        $SharesInvalid = [Int64]($Data.pool.$_.total_stale)
-                        $Shares | Add-Member @{ $HashrateName = @($SharesAccepted, $SharesRejected, $SharesInvalid, ($SharesAccepted + $SharesRejected + $SharesInvalid)) }
-                    }
+            foreach ($Pool in $this.Workers.Pool) { 
+                $Data.pool.PSObject.Properties.Name.Where{ $Data.pool.$_.url -eq $Pool.host}.ForEach{ 
+                    $HashrateName = [String]$Pool.Algorithm
+                    $HashrateValue = [Double]($Data.pool.$_.total_hashrate)
+                    $Hashrate | Add-Member @{ $HashrateName = $HashrateValue }
+
+                    $SharesAccepted = [Int64]($Data.pool.$_.total_accepted)
+                    $SharesRejected = [Int64]($Data.pool.$_.total_rejected)
+                    $SharesInvalid = [Int64]($Data.pool.$_.total_stale)
+                    $Shares | Add-Member @{ $HashrateName = @($SharesAccepted, $SharesRejected, $SharesInvalid, ($SharesAccepted + $SharesRejected + $SharesInvalid)) }
                 }
             }
 

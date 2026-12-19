@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           UG-Miner.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 using module .\Includes\Include.psm1
@@ -324,7 +324,7 @@ $Session.Branding = @{
     BrandName    = "UG-Miner"
     BrandWebSite = "https://github.com/UselessGuru/UG-Miner"
     ProductLabel = "UG-Miner"
-    Version      = [System.Version]"6.9.12"
+    Version      = [System.Version]"6.9.13"
 }
 $Session.ScriptStartTime = (Get-Process -Id $PID).StartTime.ToUniversalTime()
 
@@ -403,7 +403,7 @@ if (-not $Session.DonationData) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded donation database" -NoNewline; Write-Host " ✔  ($($Session.DonationData.Count) $(if ($Session.DonationData.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded donation database               " -NoNewline; Write-Host " ✔  ($($Session.DonationData.Count) $(if ($Session.DonationData.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load donation log
 try { $Session.DonationLog = @([System.IO.File]::ReadAllLines("$PWD\Logs\DonationLog.csv") | ConvertFrom-Csv -ErrorAction Ignore) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -411,7 +411,7 @@ if (-not $Session.DonationLog) {
     $Session.DonationLog = @()
 }
 else { 
-    Write-Host "Loaded donation log" -NoNewline; Write-Host " ✔  ($($Session.DonationLog.Count) $(if ($Session.DonationLog.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded donation log                    " -NoNewline; Write-Host " ✔  ($($Session.DonationLog.Count) $(if ($Session.DonationLog.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load algorithm list as case insensitive sorted list
@@ -423,7 +423,7 @@ if (-not $Session.Algorithms.Keys) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded algorithm database" -NoNewline; Write-Host " ✔  ($($Session.Algorithms.Count) $(if ($Session.Algorithms.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded algorithm database              " -NoNewline; Write-Host " ✔  ($($Session.Algorithms.Count) $(if ($Session.Algorithms.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load coin names as case insensitive sorted list
 try { $Session.CoinNames = [System.Collections.SortedList]::New(([System.IO.File]::ReadAllLines("$PWD\Data\CoinNames.json") | ConvertFrom-Json -AsHashtable | Select-Object), [StringComparer]::OrdinalIgnoreCase) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -434,7 +434,7 @@ if (-not $Session.CoinNames.Keys) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded coin names database" -NoNewline; Write-Host " ✔  ($($Session.CoinNames.Count) $(if ($Session.CoinNames.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded coin names database             " -NoNewline; Write-Host " ✔  ($($Session.CoinNames.Count) $(if ($Session.CoinNames.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load currency algorithm data as case insensitive sorted list
 try { $Session.CurrencyAlgorithm = [System.Collections.SortedList]::New(([System.IO.File]::ReadAllLines("$PWD\Data\CurrencyAlgorithm.json") | ConvertFrom-Json -AsHashtable | Select-Object), [StringComparer]::OrdinalIgnoreCase) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -445,7 +445,7 @@ if (-not $Session.CurrencyAlgorithm.Keys) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded currency database" -NoNewline; Write-Host " ✔  ($($Session.CurrencyAlgorithm.Count) $(if ($Session.CurrencyAlgorithm.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded currency database               " -NoNewline; Write-Host " ✔  ($($Session.CurrencyAlgorithm.Count) $(if ($Session.CurrencyAlgorithm.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load EquihashCoinPers data as case insensitive sorted list
 try { $Session.EquihashCoinPers = [System.Collections.SortedList]::New(([System.IO.File]::ReadAllLines("$PWD\Data\EquihashCoinPers.json") | ConvertFrom-Json -AsHashtable | Select-Object), [StringComparer]::OrdinalIgnoreCase) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -456,7 +456,7 @@ if (-not $Session.EquihashCoinPers) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded equihash coins database" -NoNewline; Write-Host " ✔  ($($Session.EquihashCoinPers.Count) $(if ($Session.EquihashCoinPers.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded equihash coins database         " -NoNewline; Write-Host " ✔  ($($Session.EquihashCoinPers.Count) $(if ($Session.EquihashCoinPers.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load regions as case insensitive hash table
 try { 
@@ -471,7 +471,7 @@ if (-not $Session.Regions.Keys) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded regions database" -NoNewline; Write-Host " ✔  ($($Session.Regions.Count) $(if ($Session.Regions.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded regions database                " -NoNewline; Write-Host " ✔  ($($Session.Regions.Count) $(if ($Session.Regions.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load FIAT currencies list as case insensitive sorted list
 try { $Session.FIATcurrencies = [System.Collections.SortedList]::New(([System.IO.File]::ReadAllLines("$PWD\Data\FIATcurrencies.json") | ConvertFrom-Json -AsHashtable | Select-Object), [StringComparer]::OrdinalIgnoreCase) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -482,7 +482,7 @@ if (-not $Session.FIATcurrencies) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded FIAT currencies database" -NoNewline; Write-Host " ✔  ($($Session.FIATcurrencies.Count) $(if ($Session.FIATcurrencies.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded FIAT currencies database        " -NoNewline; Write-Host " ✔  ($($Session.FIATcurrencies.Count) $(if ($Session.FIATcurrencies.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load unprofitable algorithms as case insensitive sorted list, cannot use one-liner (Error 'Cannot find an overload for "new" and the argument count: "2"')
 $Session.UnprofitableAlgorithms = [System.Collections.SortedList]::New([StringComparer]::OrdinalIgnoreCase)
@@ -510,7 +510,7 @@ if (-not $Session.DAGdata.Currency) {
     Start-Sleep -Seconds 5
     exit
 }
-Write-Host "Loaded DAG database" -NoNewline; Write-Host " ✔  ($($Session.DAGdata.Currency.PSObject.Properties.Name.Count) $(if ($Session.DAGdata.Currency.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+Write-Host "Loaded DAG database                    " -NoNewline; Write-Host " ✔  ($($Session.DAGdata.Currency.PSObject.Properties.Name.Count) $(if ($Session.DAGdata.Currency.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 
 # Load PoolsLastUsed data as case insensitive sorted list
 try { $Session.PoolsLastUsed = [System.Collections.SortedList]::New(([System.IO.File]::ReadAllLines("$PWD\Data\PoolsLastUsed.json") | ConvertFrom-Json -AsHashtable | Select-Object), [StringComparer]::OrdinalIgnoreCase) } catch { if ($Error) { $Error.Remove($Error[0]) } }
@@ -518,7 +518,7 @@ if (-not $Session.PoolsLastUsed.psBase.Keys) {
     $Session.PoolsLastUsed =  [System.Collections.SortedList]@{ }
 }
 else { 
-    Write-Host "Loaded pools last used database" -NoNewline; Write-Host " ✔  ($($Session.PoolsLastUsed.Count) $(if ($Session.PoolsLastUsed.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded pools last used database        " -NoNewline; Write-Host " ✔  ($($Session.PoolsLastUsed.Count) $(if ($Session.PoolsLastUsed.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load AlgorithmsLastFound data as case insensitive sorted list
@@ -527,7 +527,7 @@ if (-not $Session.AlgorithmsLastFound.psBase.Keys) {
     $Session.AlgorithmsLastFound = [System.Collections.SortedList]@{ }
 }
 else { 
-    Write-Host "Loaded algorithms last found database" -NoNewline; Write-Host " ✔  ($($Session.AlgorithmsLastFound.Count) $(if ($Session.AlgorithmsLastFound.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded algorithms last found database  " -NoNewline; Write-Host " ✔  ($($Session.AlgorithmsLastFound.Count) $(if ($Session.AlgorithmsLastFound.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load AlgorithmsLastMined data as case insensitive sorted list
@@ -536,7 +536,7 @@ if (-not $Session.AlgorithmsLastMined.psBase.Keys) {
     $Session.AlgorithmsLastMined = [System.Collections.SortedList]@{ }
 }
 else { 
-    Write-Host "Loaded algorithms last used database" -NoNewline; Write-Host " ✔  ($($Session.AlgorithmsLastMined.Count) $(if ($Session.AlgorithmsLastMined.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded algorithms last used database   " -NoNewline; Write-Host " ✔  ($($Session.AlgorithmsLastMined.Count) $(if ($Session.AlgorithmsLastMined.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load MinersLastUsed data as case insensitive sorted list
@@ -545,7 +545,7 @@ if (-not $Session.MinersLastUsed.psBase.Keys) {
     $Session.MinersLastUsed = [System.Collections.SortedList]@{ }
 }
 else { 
-    Write-Host "Loaded miners last used database" -NoNewline; Write-Host " ✔  ($($Session.MinersLastUsed.Count) $(if ($Session.MinersLastUsed.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded miners last used database       " -NoNewline; Write-Host " ✔  ($($Session.MinersLastUsed.Count) $(if ($Session.MinersLastUsed.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load EarningsChart data to make it available early in GUI
@@ -559,7 +559,7 @@ if (-not $Session.EarningsChartData.Earnings) {
     $Session.BalancesUpdatedTimestamp = (Get-Date -Format "G")
 }
 else { 
-    Write-Host "Loaded earnings chart database" -NoNewline; Write-Host " ✔  ($($Session.EarningsChartData.Earnings.PSObject.Properties.Name.Count) $(if ($Session.EarningsChartData.Earnings.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded earnings chart database         " -NoNewline; Write-Host " ✔  ($($Session.EarningsChartData.Earnings.PSObject.Properties.Name.Count) $(if ($Session.EarningsChartData.Earnings.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load Balances data to make it available early in GUI
@@ -568,7 +568,7 @@ if (-not $Session.Balances.Keys) {
     $Session.Balances = [Ordered]@{ } # as case insensitive hash table
 }
 else { 
-    Write-Host "Loaded balances database" -NoNewline; Write-Host " ✔  ($($Session.Balances.PSObject.Properties.Name.Count) $(if ($Session.Balances.PSObject.Properties.Name.Count-eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded balances database               " -NoNewline; Write-Host " ✔  ($($Session.Balances.PSObject.Properties.Name.Count) $(if ($Session.Balances.PSObject.Properties.Name.Count-eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load AMD GPU architecture table
@@ -582,7 +582,7 @@ if (-not $Session.GPUArchitectureDbAMD) {
 }
 else { 
     $Session.GPUArchitectureDbAMD.PSObject.Properties.ForEach{ $_.Value = $_.Value -join "|" }
-    Write-Host "Loaded AMD GPU architecture database" -NoNewline; Write-Host " ✔  ($($Session.GPUArchitectureDbAMD.PSObject.Properties.Name.Count) $(if ($Session.GPUArchitectureDbAMD.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
+    Write-Host "Loaded AMD GPU architecture database   " -NoNewline; Write-Host " ✔  ($($Session.GPUArchitectureDbAMD.PSObject.Properties.Name.Count) $(if ($Session.GPUArchitectureDbAMD.PSObject.Properties.Name.Count -eq 1) { "entry" } else { "entries" }))" -ForegroundColor Green
 }
 
 # Load NVidia GPU architecture table
@@ -608,7 +608,7 @@ Write-Host " ✔" -ForegroundColor Green
 
 Write-Host ""
 if ([System.IO.File]::Exists($Session.ConfigFile)) { 
-    Write-Message -Level Info "Using configuration file '$($Session.ConfigFile.Replace("$(Convert-Path ".\")\", ".\"))'."
+    Write-Message -Level Info "Loading configuration file '$($Session.ConfigFile.Replace("$(Convert-Path ".\")\", ".\"))'..."
 }
 else { 
     $Session.FreshConfig = $true
@@ -617,6 +617,11 @@ else {
 
 # Read configuration, if no config file exists Read-Config will create an initial running configuration in memory
 Read-Config -ConfigFile $Session.ConfigFile -PoolsConfigFile $Session.PoolsConfigFile
+
+$CursorPosition = $Host.UI.RawUI.CursorPosition
+[Console]::SetCursorPosition($Session.CursorPosition.X, $Session.CursorPosition.Y)
+Write-Host " ✔" -ForegroundColor Green
+[Console]::SetCursorPosition($CursorPosition.X, $CursorPosition.y)
 
 # Start log reader (SnakeTail) [https://github.com/snakefoot/snaketail-net]
 Start-LogReader

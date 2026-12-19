@@ -17,31 +17,39 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
-# NEB is faster on the RTX 30, 40 and 50 series, 8-11% on an RTX 4090
-# NEB is much faster on the AMD RX 6000 series, Radeon VII and MI50
-# Fan curves take an aggressiveness, 1 to 10: --oc-fan-aggressiveness, or a:N in --oc-fan-speed
-# The fan curve can be changed live: oc fan=t:60[25-75] from the console, or Target temp in the web dashboard
-# The web dashboard's Tune panel is easier to use: grouped knobs, a fan mode picker, unapplied changes highlighted, apply to all GPUs, copy settings for config.txt
-# DeepSeek-V4.1 inference is faster across several GPUs and over the LAN, with optional speculative drafting
-# Windows rigs with many NVIDIA cards start Pearl with much less RAM and page file
-# Pearl reconnects when a pool goes silent with a share pending
-# Pearl uses less power on the RTX PRO 6000 and RTX 5090
-# --oc-lock-memory-clock 405 holds on Linux too on the RTX 5090 and RTX PRO 6000
-# f / F hotkeys move the fan of the selected card by 5%
-# NEB loses less time to a job change on NVIDIA cards
-# Fixed: a fan speed set from the console or dashboard was overwritten by the fan curve
-# Fixed: --oc-fan-speed ignored a th: clause when the curve was not quoted
-# Fixed: Verus did not start on Windows RX 470, 480, 570 and 580 cards
-# Fixed: NEB skipped a few candidates at the end of each launch on NVIDIA cards
-# Windows: the log names the web requests in flight when a worker restarts
+# Pearl faster on Nvidia 20,30,40, and 50 gpus.
+# Two types of kernels internally, will add an option in next update to choose between them
+# OC sweep: several cards can sweep at the same time from the web dashboard. Choose the algorithm and its prices first, then tick the cards. Each running sweep has its own progress and Stop
+# OC sweep: an overclock the driver refuses, one that gets too hot or a missing sensor reading now costs one trial and no longer stops the sweep
+# OC sweep: an overclock that crashed or hung the card is marked as unstable. It is not tried again, and neither is anything past it, in later sweeps too. --oc-sweep-retry-unstable tries them again
+# OC sweep: after a crash the sweep carries on by itself as soon as bzminer mines again. --oc-sweep-reboot also starts bzminer after a PC restart, and restarts the PC when a trial costs it the card
+# OC sweep: a sweep with several crashes close together no longer ends early while trials still finish between them
+# OC sweep: for several cards of the same model, sweep one and then apply its winner to all, or check just the winners on the others. --oc-sweep-use identical does it from the command line
+# OC sweep: the web dashboard can search the XBAR ratio and voltage with one tick on cards that have them (RTX 3080, 3090, 5070 Ti, 5080, 5090), and greys them out on the others
+# OC sweep: --oc-sweep-list prints the overclocks the sweeps found and the saved ones as --oc-* options and as a config.txt entry. Copy command line in the web dashboard does the same for one
+# OC sweep: Use from now on in the web dashboard saves a winner for its card and algorithm, and bzminer sets it at every start. --oc-saved 0 ignores the saved ones
+# OC sweep: the web dashboard fills in your electricity cost and the coin's price, difficulty and block reward by itself, and asks for what is missing
+# OC sweep: prices entered in the web dashboard after a sweep now also change the selected overclock and the winners, not only the profits. A winner that was measured once can be measured again with one click
+# OC sweep: limits, locks and trial length can be changed on an unfinished sweep, and its finished trials are kept
+# OC sweep: every trial takes the time you set, 90 seconds by default, and the sweep says when that is too short for the card
+# Fixed: mining could stop for good when an overclock reset met a web dashboard refresh on NVIDIA cards
+# Fixed: when bzminer gave up after too many crashes, the overclock that crashed stayed on the card. It now puts the cards back to stock first
+# Fixed: RTX 50 series cards ran one step (7.5 MHz) below the core clock they were locked to
+# Fixed: Radeon Pro VII and MI50 cards on Linux kept changed clocks after a reset or an OC sweep
+# Fixed: the core voltage of AMD cards on Linux was shown 1000 times too high
+# Fixed: an OC sweep started on a hot card failed its first trial for a temperature the trial did not cause. It now cools the card down first
+# Fixed: when the best overclock of an OC sweep failed its second trial, the next best one could be left out
+# Fixed: an OC sweep took the core clock the card ran at as the highest to try, below the limit you set
+# Fixed: an OC sweep left core clocks out when another tool had set a clock offset on the card
+# Fixed: the web dashboard's chart read-out stayed on screen after hovering a sparkline
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ "AMD", "CPU", "INTEL" -contains $_.Type -or ($_.OpenCL.ComputeCapability -ge "5.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"460.27.03") })) { return }
 
-$URL = "https://github.com/bzminer/bzminer/releases/download/v100.96/bzminer_v100.96_windows.zip"
+$URL = "https://github.com/bzminer/bzminer/releases/download/v100.99/bzminer_v100.99_windows.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\bzminer.exe"
 $DeviceEnumerator = "Bus"
@@ -54,11 +62,13 @@ $Algorithms = @(
     @{ Algorithms = @("KawPow", "");      Type = "AMD"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 kawpow") }
     @{ Algorithms = @("JanusHash", "");   Type = "AMD"; Fee = @(0.02);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 warthog") }
 #   @{ Algorithms = @("NexaPow", "");     Type = "AMD"; Fee = @(0.02);  MinMemGiBfree = 3;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 nexa") }
+    @{ Algorithms = @("Octopus", "");     Type = "AMD"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 cfx") }
     @{ Algorithms = @("PearlHash", "");   Type = "AMD"; Fee = @(0.02);  MinMemGiBfree = 4;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 pearl") }
 #   @{ Algorithms = @("SHA256d", "");     Type = "AMD"; Fee = @(0);     MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 sha256d") } # ASIC
     @{ Algorithms = @("XelisHashV3", ""); Type = "AMD"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --intel 0 --nvidia 0 --algo1 xelis") }
 
     @{ Algorithms = @("VerusHash", ""); Type = "CPU"; Fee = @(0.01);  MinMemGiBfree = 0; WarmupTimes = @(45, 0); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --algo1 verus") }
+    @{ Algorithms = @("Zecnero", "");   Type = "CPU"; Fee = @(0.01);  MinMemGiBfree = 0; WarmupTimes = @(45, 0); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@("NiceHash"), @()); Arguments = @(" --algo1 zmr") }
 
     @{ Algorithms = @("Autolykos2", "");  Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 ergo") }
     @{ Algorithms = @("Cuckoo29", "");    Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 c29") }
@@ -67,20 +77,22 @@ $Algorithms = @(
     @{ Algorithms = @("KawPow", "");      Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 kawpow") }
     @{ Algorithms = @("JanusHash", "");   Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 warthog") }
 #   @{ Algorithms = @("NexaPow", "");     Type = "INTEL"; Fee = @(0.02);  MinMemGiBfree = 3;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 nexa") }
+    @{ Algorithms = @("Octopus", "");     Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --cpu 0 --nvidia 0 --algo1 cfx") }
     @{ Algorithms = @("PearlHash", "");   Type = "INTEL"; Fee = @(0.02);  MinMemGiBfree = 4;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 pearl") }
 #   @{ Algorithms = @("SHA256d", "");     Type = "INTEL"; Fee = @(0);     MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 sha256d") } # ASIC
     @{ Algorithms = @("XelisHashV3", ""); Type = "INTEL"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 0);  ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --nvidia 0 --algo1 xelis") }
 
-    @{ Algorithms = @("Autolykos2", "");  Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 ergo") }
-    @{ Algorithms = @("Cuckoo29", "");    Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 c29") }
-    @{ Algorithms = @("EtcHash", "");     Type = "NVIDIA"; Fee = @(0.005); MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 etc") }
-    @{ Algorithms = @("Ethash", "");      Type = "NVIDIA"; Fee = @(0.005); MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 ethw") }
-    @{ Algorithms = @("KawPow", "");      Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 kawpow") }
-    @{ Algorithms = @("JanusHash", "");   Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 warthog") }
-#   @{ Algorithms = @("NexaPow", "");     Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 3;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 nexa") }
-    @{ Algorithms = @("PearlHash", "");   Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 4;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 pearl") }
-#   @{ Algorithms = @("SHA256d", "");     Type = "NVIDIA"; Fee = @(0);     MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 sha256d") } # ASIC
-    @{ Algorithms = @("XelisHashV3", ""); Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " "; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 xelis") }
+    @{ Algorithms = @("Autolykos2", "");  Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 ergo") }
+    @{ Algorithms = @("Cuckoo29", "");    Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 c29") }
+    @{ Algorithms = @("EtcHash", "");     Type = "NVIDIA"; Fee = @(0.005); MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 etc") }
+    @{ Algorithms = @("Ethash", "");      Type = "NVIDIA"; Fee = @(0.005); MinMemGiBfree = 1.24; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 ethw") }
+    @{ Algorithms = @("KawPow", "");      Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.08; WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 kawpow") }
+    @{ Algorithms = @("JanusHash", "");   Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 warthog") }
+#   @{ Algorithms = @("NexaPow", "");     Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 3;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 nexa") }
+    @{ Algorithms = @("Octopus", "");     Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 2;    WarmupTimes = @(60, 60); ExcludeGPUarchitectures = "^Pascal$|^Turing$"; ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --cpu 0 --cpu 0 --intel 0 --algo1 cfx") }
+    @{ Algorithms = @("PearlHash", "");   Type = "NVIDIA"; Fee = @(0.02);  MinMemGiBfree = 4;    WarmupTimes = @(45, 15); ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 pearl") }
+#   @{ Algorithms = @("SHA256d", "");     Type = "NVIDIA"; Fee = @(0);     MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 sha256d") } # ASIC
+    @{ Algorithms = @("XelisHashV3", ""); Type = "NVIDIA"; Fee = @(0.01);  MinMemGiBfree = 1.24; WarmupTimes = @(45, 5);  ExcludeGPUarchitectures = " ";                 ExcludeGPUmodel = " "; ExcludePools = @(@(), @()); Arguments = @(" --amd 0 --cpu 0 --intel 0 --algo1 xelis") }
 )
 
 $Algorithms = $Algorithms.Where{ $MinerPools[0][$_.Algorithms[0]] }

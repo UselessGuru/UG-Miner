@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 $Global:DebugPreference       = "SilentlyContinue"
@@ -1078,7 +1078,7 @@ function Clear-Miners {
     )
 
     # Stop all miners
-    foreach ($Miner in $Session.Miners.Where{ $_.ProcessJob -or $_.Status -eq [MinerStatus]::DryRun }) { 
+    foreach ($Miner in $Session.Miners.Where{ $_.ProcessJob -or ($_.Status -eq [MinerStatus]::Running -or $_.Status -eq [MinerStatus]::DryRun) }) { 
         $Miner.SetStatus([MinerStatus]::Idle)
         $Session.Devices.Where{ $Miner.DeviceNames -contains $_.Name }.ForEach{ $_.Status = $Miner.Status; $_.StatusInfo = $Miner.StatusInfo; $_.SubStatus = $Miner.SubStatus }
     }
@@ -1345,7 +1345,7 @@ function Get-Rate {
         try { Remove-Variable APIerror -ErrorAction Ignore; $APIdata = Invoke-WebRequest -Uri "$URL=$($Session.AllCurrencies -join ",")&convert=USD" -TimeoutSec 3 -Headers $Headers -UserAgent $UserAgent -SkipCertificateCheck -ErrorAction Ignore -ErrorVariable APIerror 2>$null 3>$null 4>$null 5>$null 6>$null } catch { if ($Error) { $Error.Remove($Error[0]) } }
         $APIallowedFailureCount --
         if (-not $APIdata -and $APIallowedFailureCount -gt 0) { Start-Sleep -Seconds 3 }
-    } until (($APIerror -and ($APIerror.Message | ConvertFrom-Json).status.error_code -eq 1022) -or $APIallowedFailureCount -eq 0 -or $APIdata.StatusCode -in @(200, 404, 429) -or $APIerror.Message -eq "The response ended prematurely. (ResponseEnded)")
+    } until (($APIerror.Message -and ($APIerror.Message | ConvertFrom-Json).status.error_code -eq 1022) -or $APIallowedFailureCount -eq 0 -or $APIdata.StatusCode -in @(200, 404, 429) -or $APIerror.Message -eq "The response ended prematurely. (ResponseEnded)")
 
     if ($APIerror) { 
         Remove-Variable APIerror -ErrorAction Ignore
@@ -1628,7 +1628,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.12
+    # ZPool24hr & ZPoolPlus removed in v6.9.13
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"

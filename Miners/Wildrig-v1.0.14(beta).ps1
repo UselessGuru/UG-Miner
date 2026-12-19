@@ -17,17 +17,17 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
+# improved quantus for NVIDIA and all AMD gpu's
+# improved noid for NVIDIA gpu's
 # improved nebhash for NVIDIA and AMD gpu's
-# improved quantus for NVIDIA and AMD gpu's
-# fixed support AMD Polaris and Vega gpu's
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ ($_.Type -eq "AMD" -and $_.OpenCL.ClVersion -match "OpenCL C [1.2|2\.\d+]" -and $_.Architecture -notmatch "^GCN?$") -or $_.Type -eq "INTEL" -or ($_.OpenCL.ComputeCapability -ge "7.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"452.39.00" -and $_.Model -notmatch "^MX\d.+") })) { return }
 
-$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.11/wildrig-ng-windows-1.0.11.zip"
+$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.14/wildrig-ng-windows-1.0.14.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\wildrig-ng.exe"
 $DeviceEnumerator = "Type_Slot"
@@ -39,9 +39,9 @@ $Algorithms = @(
     @{ Algorithm = "NexaPow";     Type = "AMD"; Fee = @(0.01); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nexapow" }
     @{ Algorithm = "Parano1d";    Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 1;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = "^RDNA1$"; ExcludePools = @(); Arguments = " --algo noid" }
 #   @{ Algorithm = "PearlHash";   Type = "AMD"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo pearlhash" } # https://github.com/andru-kun/wildrig-ng/issues/6, only supports pool pearlhash.xyz
+    @{ Algorithm = "Poseidon2";   Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo quantus" }
     @{ Algorithm = "ProgPowZ";    Type = "AMD"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo progpowz" }
     @{ Algorithm = "QHash";       Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo qhash" }
-    @{ Algorithm = "Quantus";     Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo quantus" }
 #   @{ Algorithm = "Sha256d";     Type = "AMD"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo sha256d" } # ASIC
     @{ Algorithm = "XelisHashV3"; Type = "AMD"; Fee = @(0.01); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo xelishashv3" }
 
@@ -49,9 +49,9 @@ $Algorithms = @(
     @{ Algorithm = "KawPow";      Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo kawpow" }
     @{ Algorithm = "NexaPow";     Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo nexapow" }
 #   @{ Algorithm = "PearlHash";   Type = "INTEL"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo pearlhash" } # https://github.com/andru-kun/wildrig-ng/issues/6, only supports pool pearlhash.xyz
+    @{ Algorithm = "Poseidon2";   Type = "INTEL"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo quantus" }
     @{ Algorithm = "ProgPowZ";    Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo progpowz" }
     @{ Algorithm = "QHash";       Type = "INTEL"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo qhash" }
-    @{ Algorithm = "Quantus";     Type = "INTEL"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo quantus" }
 #   @{ Algorithm = "Sha256d";     Type = "INTEL"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo sha256d" } # ASIC
     @{ Algorithm = "XelisHashV3"; Type = "INTEL"; Fee = @(0.01); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(); Arguments = " --algo xelishashv3" }
 
@@ -61,9 +61,9 @@ $Algorithms = @(
     @{ Algorithm = "NexaPow";     Type = "NVIDIA"; Fee = @(0.01); MinMemGiBfree = 3;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo nexapow" }
     @{ Algorithm = "Parano1d";    Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 1;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = "^VOLTA$"; ExcludePools = @(); Arguments = " --algo noid" }
 #   @{ Algorithm = "PearlHash";   Type = "NVIDIA"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo pearlhash" } # https://github.com/andru-kun/wildrig-ng/issues/6, only supports pool pearlhash.xyz
+    @{ Algorithm = "Poseidon2";   Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo quantus" }
     @{ Algorithm = "ProgPowZ";    Type = "NVIDIA"; Fee = @(0.01); MinMemGiBfree = 1.24; WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo progpowz" }
     @{ Algorithm = "QHash";       Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo qhash" }
-    @{ Algorithm = "Quantus";     Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo quantus" }
 #   @{ Algorithm = "Sha256d";     Type = "NVIDIA"; Fee = @(0);    MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo sha256d" } # ASIC
     @{ Algorithm = "XelisHashV3"; Type = "NVIDIA"; Fee = @(0.01); MinMemGiBfree = 2;    WarmupTimes = @(30, 15);  ExcludeGPUarchitectures = " ";       ExcludePools = @(); Arguments = " --algo xelishashv3" }
 )  
@@ -101,7 +101,7 @@ if ($Algorithms) {
                             Arguments   = "$($_.Arguments) --api-port $MinerAPIPort --url $(if ($Pool.PoolPorts[1]) { "stratum+tcps://$($Pool.Host):$($Pool.PoolPorts[1])" } else { "stratum+tcp://$($Pool.Host):$($Pool.PoolPorts[0])" }) --user $($Pool.User) --pass $($Pool.Pass) --no-watchdog --gpu-list $(($AvailableMinerDevices.$DeviceEnumerator | Sort-Object -Unique).ForEach{ '{0:x}' -f $_ } -join ',')"
                             DeviceNames = $AvailableMinerDevices.Name
                             DownloadURL = $URL
-                            Fee         = $_.Fee # Dev fee
+                            Fee         = @(0) # $_.Fee # Dev fee
                             MinerURL    = "http://127.0.0.1:$($MinerAPIPort)"
                             Name        = $MinerName
                             Path        = $Path

@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.12
-Version date:   2026/12/12
+Version:        6.9.13
+Version date:   2026/12/19
 #>
 
 # About 2x faster Hoohash on GPUs. The matrix step now uses integer and fixed-point arithmetic instead of slow double precision wherever the result allows it. On an RX 6600 XT, Hoohash went from 9.5 MH/s in 0.5.0 to about 18 MH/s.
