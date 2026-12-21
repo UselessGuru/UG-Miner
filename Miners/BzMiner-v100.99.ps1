@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.13
-Version date:   2026/12/19
+Version:        6.9.14
+Version date:   2026/12/21
 #>
 
 # Pearl faster on Nvidia 20,30,40, and 50 gpus.
@@ -153,7 +153,7 @@ if ($Algorithms) {
 
                             @{ 
                                 API         = "BzMiner"
-                                Arguments   = "$Arguments --hashrate-window 5 --http_enabled --http_address 127.0.0.1 --http_port $MinerAPIPort --stall-guard off --disable_udp --no-watchdog$(if ($Type -ne "CPU") { " --devices $(($AvailableMinerDevices.$DeviceEnumerator | Sort-Object -Unique).ForEach{ '{0:x}:00' -f $_ } -join " ")" })"
+                                Arguments   = "$Arguments --hashrate-window 5 --http_enabled --http_address 127.0.0.1 --http_port $MinerAPIPort --stall-guard off --disable_udp --no-color --no-watchdog$(if ($Type -ne "CPU") { " --devices $(($AvailableMinerDevices.$DeviceEnumerator | Sort-Object -Unique).ForEach{ '{0:x}:00' -f $_ } -join " ")" })"
                                 DeviceNames = $AvailableMinerDevices.Name
                                 DownloadURL = $URL
                                 Fee         = $_.Fee # Dev fee

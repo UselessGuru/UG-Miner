@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.13
-Version date:   2026/12/19
+Version:        6.9.14
+Version date:   2026/12/21
 #>
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "AMD" -and $_.OpenCL.ClVersion -match "OpenCL C [2\.\d+]" -and $_.Architecture -ne "RDNA3" })) { return }

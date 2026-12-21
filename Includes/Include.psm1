@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.13
-Version date:   2026/12/19
+Version:        6.9.14
+Version date:   2026/12/21
 #>
 
 $Global:DebugPreference       = "SilentlyContinue"
@@ -81,7 +81,252 @@ public static class ConsoleModeSettings
     }
 }
 
-'@ 
+'@
+
+# GPU vram usage details, needed in Get-Device
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+public sealed class UnifiedDxgiAdapter
+{
+    public int Index { get; set; }
+    public string Description { get; set; }
+    public uint VendorId { get; set; }
+    public uint DeviceId { get; set; }
+    public uint SubSysId { get; set; }
+    public ulong DedicatedVideoMemory { get; set; }
+    public ulong SharedSystemMemory { get; set; }
+    public ulong LuidKey { get; set; }
+    public uint Flags { get; set; }
+}
+
+public sealed class UnifiedActiveTarget
+{
+    public ulong LuidKey { get; set; }
+    public uint TargetId { get; set; }
+    public string MonitorName { get; set; }
+}
+
+public static class GpuUnifiedNative
+{
+    private const uint QDC_ONLY_ACTIVE_PATHS = 0x00000002;
+    private const int ERROR_SUCCESS = 0;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LUID { public uint LowPart; public int HighPart; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DXGI_ADAPTER_DESC1
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string Description;
+        public uint VendorId;
+        public uint DeviceId;
+        public uint SubSysId;
+        public uint Revision;
+        public UIntPtr DedicatedVideoMemory;
+        public UIntPtr DedicatedSystemMemory;
+        public UIntPtr SharedSystemMemory;
+        public LUID AdapterLuid;
+        public uint Flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DISPLAYCONFIG_RATIONAL { public uint Numerator; public uint Denominator; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DISPLAYCONFIG_PATH_SOURCE_INFO
+    {
+        public LUID adapterId;
+        public uint id;
+        public uint modeInfoIdx;
+        public uint statusFlags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DISPLAYCONFIG_PATH_TARGET_INFO
+    {
+        public LUID adapterId;
+        public uint id;
+        public uint modeInfoIdx;
+        public uint outputTechnology;
+        public uint rotation;
+        public uint scaling;
+        public DISPLAYCONFIG_RATIONAL refreshRate;
+        public uint scanLineOrdering;
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool targetAvailable;
+        public uint statusFlags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DISPLAYCONFIG_PATH_INFO
+    {
+        public DISPLAYCONFIG_PATH_SOURCE_INFO sourceInfo;
+        public DISPLAYCONFIG_PATH_TARGET_INFO targetInfo;
+        public uint flags;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DISPLAYCONFIG_DEVICE_INFO_HEADER
+    {
+        public int type;
+        public uint size;
+        public LUID adapterId;
+        public uint id;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DISPLAYCONFIG_TARGET_DEVICE_NAME
+    {
+        public DISPLAYCONFIG_DEVICE_INFO_HEADER header;
+        public uint flags;
+        public uint outputTechnology;
+        public ushort edidManufactureId;
+        public ushort edidProductCodeId;
+        public uint connectorInstance;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string monitorFriendlyDeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string monitorDevicePath;
+    }
+
+    [DllImport("dxgi.dll", ExactSpelling = true)]
+    private static extern int CreateDXGIFactory1(ref Guid riid, out IntPtr ppFactory);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int EnumAdapters1Fn(IntPtr factory, uint index, out IntPtr adapter);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate int GetDesc1Fn(IntPtr adapter, out DXGI_ADAPTER_DESC1 desc);
+
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    private delegate uint ReleaseFn(IntPtr comObj);
+
+    [DllImport("user32.dll")]
+    private static extern int GetDisplayConfigBufferSizes(uint flags, out uint numPathArrayElements, out uint numModeInfoArrayElements);
+
+    [DllImport("user32.dll")]
+    private static extern int QueryDisplayConfig(
+        uint flags,
+        ref uint numPathArrayElements,
+        [Out] DISPLAYCONFIG_PATH_INFO[] pathArray,
+        ref uint numModeInfoArrayElements,
+        [Out] IntPtr modeInfoArray,
+        IntPtr currentTopologyId);
+
+    [DllImport("user32.dll")]
+    private static extern int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_TARGET_DEVICE_NAME deviceName);
+
+    private static ulong PackLuid(LUID luid) => ((ulong)(uint)luid.HighPart << 32) | luid.LowPart;
+
+    public static List<UnifiedDxgiAdapter> GetDxgiAdapters()
+    {
+        var list = new List<UnifiedDxgiAdapter>();
+        var iidFactory1 = new Guid("770aae78-f26f-4dba-a829-253c83d1b387");
+        if (CreateDXGIFactory1(ref iidFactory1, out IntPtr factory) != 0 || factory == IntPtr.Zero)
+            return list;
+
+        try
+        {
+            var factoryVtbl = Marshal.ReadIntPtr(factory);
+            var enumAdapters1 = Marshal.GetDelegateForFunctionPointer<EnumAdapters1Fn>(
+                Marshal.ReadIntPtr(factoryVtbl, 12 * IntPtr.Size));
+
+            for (uint i = 0; ; i++)
+            {
+                if (enumAdapters1(factory, i, out IntPtr adapter) != 0 || adapter == IntPtr.Zero)
+                    break;
+
+                try
+                {
+                    var adapterVtbl = Marshal.ReadIntPtr(adapter);
+                    var getDesc1 = Marshal.GetDelegateForFunctionPointer<GetDesc1Fn>(
+                        Marshal.ReadIntPtr(adapterVtbl, 10 * IntPtr.Size));
+                    var release = Marshal.GetDelegateForFunctionPointer<ReleaseFn>(
+                        Marshal.ReadIntPtr(adapterVtbl, 2 * IntPtr.Size));
+
+                    if (getDesc1(adapter, out DXGI_ADAPTER_DESC1 desc) == 0)
+                    {
+                        list.Add(new UnifiedDxgiAdapter
+                        {
+                            Index = (int)i,
+                            Description = desc.Description.TrimEnd('\0'),
+                            VendorId = desc.VendorId,
+                            DeviceId = desc.DeviceId,
+                            SubSysId = desc.SubSysId,
+                            DedicatedVideoMemory = desc.DedicatedVideoMemory.ToUInt64(),
+                            SharedSystemMemory = desc.SharedSystemMemory.ToUInt64(),
+                            LuidKey = PackLuid(desc.AdapterLuid),
+                            Flags = desc.Flags
+                        });
+                    }
+                    release(adapter);
+                }
+                catch { break; }
+            }
+        }
+        finally
+        {
+            var factoryVtbl = Marshal.ReadIntPtr(factory);
+            var release = Marshal.GetDelegateForFunctionPointer<ReleaseFn>(
+                Marshal.ReadIntPtr(factoryVtbl, 2 * IntPtr.Size));
+            release(factory);
+        }
+
+        return list;
+    }
+
+    public static List<UnifiedActiveTarget> GetActiveTargets()
+    {
+        var results = new List<UnifiedActiveTarget>();
+        uint pathCount, modeCount;
+
+        if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, out pathCount, out modeCount) != ERROR_SUCCESS)
+            return results;
+
+        var paths = new DISPLAYCONFIG_PATH_INFO[pathCount];
+        IntPtr modesPtr = Marshal.AllocHGlobal((int)(Math.Max(modeCount, 1u) * 256));
+        try
+        {
+            if (QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ref pathCount, paths, ref modeCount, modesPtr, IntPtr.Zero) != ERROR_SUCCESS)
+                return results;
+
+            for (int i = 0; i < pathCount; i++)
+            {
+                var p = paths[i];
+                var nameReq = new DISPLAYCONFIG_TARGET_DEVICE_NAME();
+                nameReq.header.type = 2;
+                nameReq.header.size = (uint)Marshal.SizeOf<DISPLAYCONFIG_TARGET_DEVICE_NAME>();
+                nameReq.header.adapterId = p.targetInfo.adapterId;
+                nameReq.header.id = p.targetInfo.id;
+
+                string friendly = "Unknown Monitor";
+                if (DisplayConfigGetDeviceInfo(ref nameReq) == ERROR_SUCCESS &&
+                    !string.IsNullOrWhiteSpace(nameReq.monitorFriendlyDeviceName))
+                {
+                    friendly = nameReq.monitorFriendlyDeviceName;
+                }
+
+                results.Add(new UnifiedActiveTarget
+                {
+                    LuidKey = PackLuid(p.targetInfo.adapterId),
+                    TargetId = p.targetInfo.id,
+                    MonitorName = friendly
+                });
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(modesPtr);
+        }
+
+        return results;
+    }
+}
+'@
 
 # No native way to check how long the system has been idle in PowerShell. Have to use .NET code.
 Add-Type -TypeDefinition @'
@@ -1628,7 +1873,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.13
+    # ZPool24hr & ZPoolPlus removed in v6.9.14
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"
@@ -2446,6 +2691,36 @@ function Get-Device {
     $UnsupportedCPUVendorID = 100
     $UnsupportedGPUVendorID = 100
 
+    # Collect DXGI adapters, WDDM memory counters, and active monitors (safe if native type isn't loaded)
+    $DxgiAdapters = @()
+    $Targets      = @()
+    if ('GpuUnifiedNative' -as [Type]) {
+        $DxgiAdapters = @([GpuUnifiedNative]::GetDxgiAdapters())
+        $Targets      = @([GpuUnifiedNative]::GetActiveTargets())
+    }
+
+    $MemCounters = @(Get-CimInstance -Namespace root\cimv2 -ClassName Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory -ErrorAction SilentlyContinue)
+
+    # Index active monitors by LUID
+    $MonitorsByLuid = @{}
+    foreach ($Target in $Targets) {
+        if (-not $MonitorsByLuid.ContainsKey($Target.LuidKey)) {
+            $MonitorsByLuid[$Target.LuidKey] = [System.Collections.Generic.HashSet[string]]::new()
+        }
+        [Void]$MonitorsByLuid[$Target.LuidKey].Add($Target.MonitorName)
+    }
+
+    # Index WDDM memory counters by LUID
+    $MemByLuid = @{}
+    foreach ($MemCounter in $MemCounters) {
+        if ($MemCounter.Name -match 'luid_0x([0-9a-fA-F]+)_0x([0-9a-fA-F]+)') {
+            $Key = ([Convert]::ToUInt64($Matches[1], 16) -shl 32) -bor [Convert]::ToUInt64($Matches[2], 16)
+            if (-not $MemByLuid.ContainsKey($Key)) { $MemByLuid[$Key] = $MemCounter }
+        }
+    }
+
+    $UsedDxgiIndices = [System.Collections.Generic.HashSet[int]]::new()
+
     # Get WDDM data
     try { 
         (Get-CimInstance Win32_Processor).ForEach{ 
@@ -2494,15 +2769,334 @@ function Get-Device {
             $Device.CIM = $Device_CIM
         }
 
-        # # Get free GPU memory information
-        # $FreeMemCounterSamples = (Get-Counter -Counter "\GPU Adapter Memory(*)\Dedicated Usage").CounterSamples
-
         # Reading all PnpDevices is faster (https://www.erwinmcm.com/speed-tip-for-pnp-powershell/)
         $PnpDevices = Get-PnpDevice -Class Display
 
         (Get-CimInstance CIM_VideoController).ForEach{ 
             $Device_CIM = [CimInstance]::new($_)
             $Device_PNP = [PSCustomObject]@{ }
+
+            ($PnpDevices.Where{ $_.DeviceID -eq $Device_CIM.PNPDeviceID } | Get-PnpDeviceProperty).ForEach{ $Device_PNP | Add-Member $_.KeyName $_.Data }
+            $Device_Reg = (Get-ItemProperty "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Class\$($Device_PNP.DEVPKEY_Device_Driver)").PSObject.Copy()
+
+            # Match CIM controller to DXGI adapter via PCI IDs first, then description fallback
+            $VenId       = if ($Device_CIM.PNPDeviceID -match 'VEN_([0-9A-F]{4})') { [Convert]::ToUInt32($Matches[1], 16) } else { $null }
+            $DevId       = if ($Device_CIM.PNPDeviceID -match 'DEV_([0-9A-F]{4})') { [Convert]::ToUInt32($Matches[1], 16) } else { $null }
+            $SubId       = if ($Device_CIM.PNPDeviceID -match 'SUBSYS_([0-9A-F]{8})') { [Convert]::ToUInt32($Matches[1], 16) } else { $null }
+            $NormCimName = ($Device_CIM.Name -replace '\s+', ' ').Trim()
+
+            $DxMatch = $DxgiAdapters | Where-Object { -not $UsedDxgiIndices.Contains($_.Index) -and $null -ne $VenId -and $_.VendorId -eq $VenId -and $null -ne $DevId -and $_.DeviceId -eq $DevId -and (-not $SubId -or -not $_.SubSysId -or $_.SubSysId -eq $SubId) } | Select-Object -First 1
+            if (-not $DxMatch) { $DxMatch = $DxgiAdapters | Where-Object {-not $UsedDxgiIndices.Contains($_.Index) -and (($_.Description -replace '\s+', ' ').Trim() -eq $NormCimName -or ($_.Description -replace '\s+', ' ').Trim() -like "*$NormCimName*" -or $NormCimName -like "*$(($_.Description -replace '\s+', ' ').Trim())*") } | Select-Object -First 1 }
+            if ($DxMatch) { [Void]$UsedDxgiIndices.Add($DxMatch.Index) }
+            Remove-Variable DevId, NormCimName, SubId, VenId
+
+            $Counter    = if ($DxMatch -and $MemByLuid.ContainsKey($DxMatch.LuidKey)) { $MemByLuid[$DxMatch.LuidKey] } else { $null }
+            $RegBytes   = if ($Device_Reg -and $Device_Reg.PSObject.Properties['HardwareInformation.qwMemorySize']) { [UInt64]$Device_Reg.'HardwareInformation.qwMemorySize' } else { [UInt64]0 }
+            $CimBytes   = if ($Device_CIM.AdapterRAM) { [UInt64]$Device_CIM.AdapterRAM } else { [UInt64]0 }
+            $DxgiBytes  = if ($DxMatch) { [UInt64]$DxMatch.DedicatedVideoMemory } else { [UInt64]0 }
+            $TotalBytes = [Math]::Max($CimBytes, [Math]::Max($RegBytes, $DxgiBytes))
+            $UsedBytes  = if ($Counter -and $null -ne $Counter.DedicatedUsage) { [UInt64]$Counter.DedicatedUsage } else { [UInt64]0 }
+            $FreeBytes  = [Math]::Max(0.0, ([Double]$TotalBytes - [Double]$UsedBytes))
+            $Devices += $Device = [Device]@{ 
+                Bus           = $(if ($Device_PNP.DEVPKEY_Device_BusNumber -is [UInt64] -or $Device_PNP.DEVPKEY_Device_BusNumber -is [UInt32]) { [Int64]$Device_PNP.DEVPKEY_Device_BusNumber })
+                Name          = $null
+                Memory        = $TotalBytes
+                MemoryGiB     = [Double]($TotalBytes / 0.05GB / 20) # Round to nearest 50MB
+                MemoryGiBfree = [Double]($FreeBytes / 0.05GB / 20) # Round to nearest 50MB
+                Model         = $Device_CIM.Name
+                Type          = "GPU"
+                Vendor        = $(
+                    switch -Regex ([String]$Device_CIM.AdapterCompatibility) { 
+                        "Advanced Micro Devices" { "AMD"; break }
+                        "AMD"                    { "AMD"; break }
+                        "Intel"                  { "INTEL"; break }
+                        "NVIDIA"                 { "NVIDIA"; break }
+                        "Microsoft"              { "MICROSOFT"; break }
+                        default                  { $Device_CIM.AdapterCompatibility -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "[^A-Z0-9]" }
+                    }
+                )
+            }
+            Remove-Variable CimBytes, Counter, DxgiAdapters, DxgiBytes, DxMatch, FreeBytes, MemByLuid, RegBytes, TotalBytes, UsedBytes
+
+            $Device.Id             = [UInt16]$Id
+            $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+            $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
+            $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
+
+            # Unsupported devices start from DeviceID 100 (to not disrupt device order when running in a Citrix or RDP session)
+            if ($Session."Supported$($Device.Type)DeviceVendors" -contains $Device.Vendor) { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $Device.Type_Id)" }
+            elseif ($Device.Type -eq "CPU") { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $UnsupportedCPUVendorID ++)" }
+            else { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $UnsupportedGPUVendorID ++)" }
+
+            $Device.Model = (((($Device.Model -split " " -replace "Processor", "CPU" -replace "Graphics", "GPU") -notmatch $Device.Type -notmatch $Device.Vendor -notmatch "$([UInt64]($Device.Memory/1GB))GB") -join " " -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "^\s*" -replace "[^ A-Z0-9\.]" -replace " \s+") + " ($([UInt64]($Device.Memory/1GB))GB)") -replace "\s*$"
+
+            if (-not $Type_Vendor_Id.($Device.Type)) { $Type_Vendor_Id.($Device.Type) = @{ } }
+
+            $Id ++
+            $Vendor_Id.($Device.Vendor) ++
+            $Type_Vendor_Id.($Device.Type).($Device.Vendor) ++
+            if ($Session."Supported$($Device.Type)DeviceVendors" -contains $Device.Vendor) { $Type_Id.($Device.Type) ++ }
+
+            # Add raw data
+            $Device.CIM = $Device_CIM
+            # $Device.PNP = $Device_PNP
+            # $Device.Reg = $Device_Reg
+        }
+        Remove-Variable UsedDxgiIndices -ErrorAction Ignore
+    }
+    catch { 
+        Write-Message -Level Warn "WDDM device detection has failed: $($_.Exception.Message)"
+        if ($Session.ErrorLogFile) {
+            "$(Get-Date -Format 'yyyy-MM-dd_HH:mm:ss')" >> $Session.ErrorLogFile
+            $_.Exception | Format-List -Force >> $Session.ErrorLogFile
+            $_.InvocationInfo | Format-List -Force >> $Session.ErrorLogFile
+        }
+    }
+    Remove-Variable Device_CIM, Device_PNP, Device_Reg, PnpDevices -ErrorAction Ignore
+
+    # Get OpenCL data
+    [OpenCl.Platform]::GetPlatformIDs().ForEach{ 
+        try { 
+            $OpenCLplatform = $_
+            # Skip devices with negative PCIbus
+            ([OpenCl.Device]::GetDeviceIDs($_, [OpenCl.DeviceType]::All).Where{ $_.PCIbus -ge 0 }.ForEach{ $_ | ConvertTo-Json -EnumsAsStrings -WarningAction SilentlyContinue } | Select-Object -Unique).ForEach{ 
+                $Device_OpenCL = $_ | ConvertFrom-Json -ErrorAction Ignore
+
+                # Add normalised values
+                $Device = [Device]@{ 
+                    Bus       = $(if ($Device_OpenCL.PCIBus -is [Int64] -or $Device_OpenCL.PCIBus -is [Int32]) { [Int64]$Device_OpenCL.PCIBus })
+                    Name          = $null
+                    Memory        = [UInt64]$Device_OpenCL.GlobalMemSize
+                    MemoryGiBfree = [Double]([Math]::Round($Device_OpenCL.GlobalMemSize / 0.05GB) / 20) # Round to nearest 50MB
+                    Model         = $Device_OpenCL.Name
+                    Type          = $(
+                        switch -Regex ([String]$Device_OpenCL.Type) { 
+                            "CPU"   { "CPU"; break }
+                            "GPU"   { "GPU"; break }
+                            default { [String]$Device_OpenCL.Type -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "[^A-Z0-9]" }
+                        }
+                    )
+                    Vendor        = $(
+                        switch -Regex ([String]$Device_OpenCL.Vendor) { 
+                            "Advanced Micro Devices" { "AMD"; break }
+                            "AMD"                    { "AMD"; break }
+                            "Intel"                  { "INTEL"; break }
+                            "NVIDIA"                 { "NVIDIA"; break }
+                            "Microsoft"              { "MICROSOFT"; break }
+                            default                  { [String]$Device_OpenCL.Vendor -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "[^A-Z0-9]" }
+                        }
+                    )
+                }
+
+                $Device.Id             = [UInt16]$Id
+                $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+                $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
+                $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
+
+                # Unsupported devices start from DeviceID 100 (to not disrupt device order when running in a Citrix or RDP session)
+                if ($Session."Supported$($Device.Type)DeviceVendors" -contains $Device.Vendor) { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $Device.Type_Id)" }
+                elseif ($Device.Type -eq "CPU") { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $UnsupportedCPUVendorID ++)" }
+                else { $Device.Name = "$($Device.Type)#$('{0:D2}' -f $UnsupportedGPUVendorID ++)" }
+
+                $Device.Model = (((($Device.Model -split " " -replace "Processor", "CPU" -replace "Graphics", "GPU") -notmatch $Device.Type -notmatch $Device.Vendor -notmatch "$([UInt64]($Device.Memory/1GB))GB") -join " " -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "^\s*" -replace "[^ A-Z0-9\.]" -replace " \s+") + " ($([UInt64]($Device.Memory/1GB))GB)") -replace "\s*$"
+
+                if (-not $Type_Vendor_Id.($Device.Type)) { $Type_Vendor_Id.($Device.Type) = @{ } }
+
+                if ($Devices.Where{ $_.Type -eq $Device.Type -and $_.Bus -eq $Device.Bus }) { $Device = [Device]($Devices.Where{ $_.Type -eq $Device.Type -and $_.Bus -eq $Device.Bus } | Select-Object) }
+                elseif ($Device.Type -eq "GPU" -and $Session.SupportedGPUDeviceVendors -contains $Device.Vendor) { 
+                    $Devices += $Device
+
+                    if (-not $Type_Vendor_Index.($Device.Type)) { $Type_Vendor_Index.($Device.Type) = @{ } }
+
+                    $Id ++
+                    $Vendor_Id.($Device.Vendor) ++
+                    $Type_Vendor_Id.($Device.Type).($Device.Vendor) ++
+                    $Type_Id.($Device.Type) ++
+                }
+
+                # Add OpenCL specific data
+                $Device.Index                 = [UInt16]$Index
+                $Device.Type_Index            = [UInt16]$Type_Index.($Device.Type)
+                $Device.Vendor_Index          = [UInt16]$Vendor_Index.($Device.Vendor)
+                $Device.Type_Vendor_Index     = [UInt16]$Type_Vendor_Index.($Device.Type).($Device.Vendor)
+                $Device.PlatformId            = [UInt16]$PlatformId
+                $Device.PlatformId_Index      = [UInt16]$PlatformId_Index.($PlatformId)
+                $Device.Type_PlatformId_Index = [UInt16]$Type_PlatformId_Index.($Device.Type).($PlatformId)
+
+                # Add raw data
+                $Device.OpenCL = $Device_OpenCL
+
+                if ($Device.OpenCL.PlatForm.Name -eq "NVIDIA CUDA") { $Device.CUDAversion = ([System.Version]($Device.OpenCL.PlatForm.Version -replace ".+CUDA ")) }
+
+                if (-not $Type_Vendor_Index.($Device.Type)) { $Type_Vendor_Index.($Device.Type) = @{ } }
+                if (-not $Type_PlatformId_Index.($Device.Type)) { $Type_PlatformId_Index.($Device.Type) = @{ } }
+
+                $Index ++
+                $Type_Index.($Device.Type) ++
+                $Vendor_Index.($Device.Vendor) ++
+                $Type_Vendor_Index.($Device.Type).($Device.Vendor) ++
+                $PlatformId_Index.($PlatformId) ++
+                $Type_PlatformId_Index.($Device.Type).($PlatformId) ++
+            }
+            $PlatformId ++
+        }
+        catch { 
+            Write-Message -Level Warn "Device detection for OpenCL platform '$($OpenCLplatform.Version)' has failed."
+            "$(Get-Date -Format "yyyy-MM-dd_HH:mm:ss")" >> $Session.ErrorLogFile
+            $_.Exception | Format-List -Force >> $Session.ErrorLogFile
+            $_.InvocationInfo | Format-List -Force >> $Session.ErrorLogFile
+        }
+    }
+    Remove-Variable Device, OpenCLplatform -ErrorAction Ignore
+
+    ($Devices.Where{ $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64] } | Sort-Object -Property Bus).ForEach{ 
+        if ($_.Type -eq "GPU") { 
+            if ($_.Vendor -eq "NVIDIA") { $_.Architecture = (Get-GPUArchitectureNvidia -Model $_.Model -ComputeCapability $_.OpenCL.DeviceCapability) }
+            elseif ($_.Vendor -eq "AMD") { $_.Architecture = (Get-GPUArchitectureAMD -Model $_.Model -Architecture $_.OpenCL.Architecture) }
+            else { $_.Architecture = "Other" }
+        }
+
+        $_.Slot             = [UInt16]$Slot
+        $_.Type_Slot        = [UInt16]$Type_Slot.($_.Type)
+        $_.Vendor_Slot      = [UInt16]$Vendor_Slot.($_.Vendor)
+        $_.Type_Vendor_Slot = [UInt16]$Type_Vendor_Slot.($_.Type).($_.Vendor)
+
+        if (-not $Type_Vendor_Slot.($_.Type)) { $Type_Vendor_Slot.($_.Type) = @{ } }
+
+        $Slot ++
+        $Type_Slot.($_.Type) ++
+        $Vendor_Slot.($_.Vendor) ++
+        $Type_Vendor_Slot.($_.Type).($_.Vendor) ++
+    }
+
+    $Devices.Where{ $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64] }.ForEach{ 
+        $Device = $_
+
+        $Device.Bus_Index          = @($Devices.Where{ $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64] }.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
+        $Device.Bus_Type_Index     = @($Devices.Where{ $_.Type -eq $Device.Type -and $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64]}.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
+        $Device.Bus_Vendor_Index   = @($Devices.Where{ $_.Vendor -eq $Device.Vendor -and $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64]}.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
+        $Device.Bus_Platform_Index = @($Devices.Where{ $_.Platform -eq $Device.Platform -and $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64]}.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
+    }
+
+    $Devices
+}
+
+function Get-Device2 { 
+
+    $Devices = @()
+
+    $Id             = 0
+    $Type_Id        = @{ }
+    $Vendor_Id      = @{ }
+    $Type_Vendor_Id = @{ }
+
+    $Slot             = 0
+    $Type_Slot        = @{ }
+    $Vendor_Slot      = @{ }
+    $Type_Vendor_Slot = @{ }
+
+    $Index             = 0
+    $Type_Index        = @{ }
+    $Vendor_Index      = @{ }
+    $Type_Vendor_Index = @{ }
+
+    $PlatformId            = 0
+    $PlatformId_Index      = @{ }
+    $Type_PlatformId_Index = @{ }
+
+    $UnsupportedCPUVendorID = 100
+    $UnsupportedGPUVendorID = 100
+
+    # Collect DXGI adapters, CIM_VideoController, WDDM memory counters, and active monitors
+    $DxgiAdapters = @([GpuUnifiedNative]::GetDxgiAdapters())
+
+    $MemCounters = @(Get-CimInstance -Namespace root\cimv2 -ClassName Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory -ErrorAction SilentlyContinue)
+    $Targets     = @([GpuUnifiedNative]::GetActiveTargets())
+
+    # Index active monitors by LUID
+    $MonitorsByLuid = @{}
+    foreach ($Target in $Targets) {
+        if (-not $MonitorsByLuid.ContainsKey($Targets.LuidKey)) {
+            $MonitorsByLuid[$t.LuidKey] = [System.Collections.Generic.HashSet[string]]::new()
+        }
+        [Void]$MonitorsByLuid[$t.LuidKey].Add($Targets.MonitorName)
+    }
+
+    # Index WDDM memory counters by LUID
+    $MemByLuid = @{}
+    foreach ($MemCounter in $MemCounters) {
+        if ($MemCounter.Name -match 'luid_0x([0-9a-fA-F]+)_0x([0-9a-fA-F]+)') {
+            $Key = ([Convert]::ToUInt64($Matches[1], 16) -shl 32) -bor [Convert]::ToUInt64($Matches[2], 16)
+            if (-not $MemByLuid.ContainsKey($key)) { $MemByLuid[$key] = $MemCounter }
+        }
+    }
+
+    # Get WDDM data
+    try { 
+        (Get-CimInstance Win32_Processor).ForEach{ 
+            $Device_CIM = [CimInstance]::new($_)
+
+            # Add normalised values
+            $Devices += $Device = [Device]@{ 
+                Bus           = $null
+                Name          = $null
+                Memory        = $null
+                MemoryGiB     = $null
+                MemoryGiBfree = $null
+                Model         = $Device_CIM.Name
+                Type          = "CPU"
+                Vendor        = $(
+                    switch -Regex ($Device_CIM.Manufacturer) { 
+                        "Advanced Micro Devices" { "AMD"; break }
+                        "AMD"                    { "AMD"; break }
+                        "Intel"                  { "INTEL"; break }
+                        "NVIDIA"                 { "NVIDIA"; break }
+                        "Microsoft"              { "MICROSOFT"; break }
+                        default                  { $Device_CIM.Manufacturer -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "[^A-Z0-9]" }
+                    }
+                )
+            }
+
+            $Device.Id             = [UInt16]$Id
+            $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
+            $Device.Vendor_Id      = [UInt16]$Vendor_Id.($Device.Vendor)
+            $Device.Type_Vendor_Id = [UInt16]$Type_Vendor_Id.($Device.Type).($Device.Vendor)
+
+            $Device.Name  = "$($Device.Type)#$('{0:D2}' -f $Device.Type_Id)"
+            $Device.Model = (($Device.Model -split " " -replace "Processor", "CPU" -replace "Graphics", "GPU") -notmatch $Device.Type -notmatch $Device.Vendor -notmatch "@" -notmatch ".*[MG]Hz") -join " " -replace "\(R\)|\(TM\)|\(C\)|Series|GeForce|Radeon|Intel" -replace "^\s*" -replace "[^ A-Z0-9\.]" -replace " \s+" -replace "\s*$"
+
+            if (-not $Type_Vendor_Id.($Device.Type)) { $Type_Vendor_Id.($Device.Type) = @{ } }
+
+            $Id ++
+            $Vendor_Id.($Device.Vendor) ++
+            $Type_Vendor_Id.($Device.Type).($Device.Vendor) ++
+            if ($Session."Supported$($Device.Type)DeviceVendors" -contains $Device.Vendor) { $Type_Id.($Device.Type) ++ }
+
+            # Read CPU features
+            $Device.CPUfeatures = $Session.CPUfeatures
+
+            # Add raw data
+            $Device.CIM = $Device_CIM
+        }
+
+        # Reading all PnpDevices is faster (https://www.erwinmcm.com/speed-tip-for-pnp-powershell/)
+        $PnpDevices = Get-PnpDevice -Class Display
+
+        # Live WDDM GPU memory counters (index by LUID)
+        $CountersByLuid = @{ }
+
+        (Get-CimInstance CIM_VideoController).ForEach{ 
+            $Device_CIM = [CimInstance]::new($_)
+            $Device_PNP = [PSCustomObject]@{ }
+
+            if ($Counter.Name -match 'luid_0x([0-9a-fA-F]+)_0x([0-9a-fA-F]+)') {
+                $Hi = [Convert]::ToUInt64($Matches[1], 16)
+                $Lo = [Convert]::ToUInt64($Matches[2], 16)
+                $Key = ($Hi -shl 32) -bor $Lo
+                if (-not $CountersByLuid.ContainsKey($Key)) {
+                    $CountersByLuid[$Key] = $Counter
+                }
+            }
 
             ($PnpDevices.Where{ $_.DeviceID -eq $Device_CIM.PNPDeviceID } | Get-PnpDeviceProperty).ForEach{ $Device_PNP | Add-Member $_.KeyName $_.Data }
             $Device_Reg = (Get-ItemProperty "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Class\$($Device_PNP.DEVPKEY_Device_Driver)").PSObject.Copy()
@@ -2701,7 +3295,7 @@ filter ConvertTo-Hash {
     # OPTIMIZATION 1: Early null, zero, and boundary validations
     if ($null -eq $_ -or [Double]::IsNaN($_)) { return "n/a" }
 
-    $AbsVal = [Math]::Abs([double]$_)
+    $AbsVal = [Math]::Abs([Double]$_)
     if ($AbsVal -eq 0.0) { return "0.00 h/s" }
 
     # OPTIMIZATION 2: Inline array lookup map via high-speed string chars

@@ -17,16 +17,14 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.13
-Version date:   2026/12/19
+Version:        6.9.14
+Version date:   2026/12/21
 #>
 
-# Faster Pearl on AMD RX 6000 series+, +15%.
-# Faster Pearl on Nvidia RTX 50 series, +1-2%.
-# Improved Pearl performance on low power NVIDIA / AMD. (up to +50%)
-# Quantus: the login job after a reconnect is no longer skipped
-# Autolykos (Ergo) on AMD fixed
-# Stability fixes
+# Faster pearl on Nvidia 2xxx, 3xxx series. +5-20%.
+# EPIC-ProgPow: mining starts faster.
+# KawPow, FiroPow, MeowPow, EvrProgPow and ProgPowZ: no more invalid shares after an epoch change (AMD and NVIDIA).
+# API: NVIDIA cards show their temperature, fan, clocks and power when only some CUDA cards are selected (-cu); --templimit now reads the right card.
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "AMD" -or ($_.OpenCL.ComputeCapability -ge "7.5" -and $_.CUDAversion -ge [System.Version]"12.9") })) { return }
 
@@ -65,7 +63,7 @@ $Algorithms = @(
     @{ Algorithms = @("Octopus", "");            SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 1.24; Tuning = ""; WarmupTimes = @(30, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo octopus" }
     @{ Algorithms = @("PearlHash", "");          SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 1.24; Tuning = ""; WarmupTimes = @(90, 0);  ExcludeGPUarchitectures = "^GCN.+|^RDNA2$"; ExcludePools = @(@("Kryptex"), @()); Arguments = " --algo pearl" } # No hashrate at pool shown
     @{ Algorithms = @("Poseidon2", "");          SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 2;    Tuning = ""; WarmupTimes = @(90, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo quantus" }
-    @{ Algorithms = @("Poseidon2", "VertHash");  SecondaryAlgorithmPrefix = "vtc";   Type = "AMD"; Fee = @(0.005, 0.005); MinMemGiBfree = 2;    Tuning = ""; WarmupTimes = @(90, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo quantus+vtc" }
+#   @{ Algorithms = @("Poseidon2", "VertHash");  SecondaryAlgorithmPrefix = "vtc";   Type = "AMD"; Fee = @(0.005, 0.005); MinMemGiBfree = 2;    Tuning = ""; WarmupTimes = @(90, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo quantus+vtc" } # No hashrate for VTC
     @{ Algorithms = @("ProgPowEpic", "");        SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 1.24; Tuning = ""; WarmupTimes = @(30, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo epicpow" }
     @{ Algorithms = @("ProgPowZ ", "");          SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 1.24; Tuning = ""; WarmupTimes = @(30, 15); ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo progpowz" }
     @{ Algorithms = @("VertHash", "");           SecondaryAlgorithmPrefix = "";      Type = "AMD"; Fee = @(0.005);        MinMemGiBfree = 3.0;  Tuning = ""; WarmupTimes = @(30, 0);  ExcludeGPUarchitectures = " ";              ExcludePools = @(@(), @());          Arguments = " --algo verthash" }

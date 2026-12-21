@@ -1,3 +1,15 @@
+Changelog UG-Miner 6.9.14 2026/12/21
+====================================
+
+Improvements:
+- Core / Includes.psm1: Function 'Get-Device' now calculates free gpu memory properly
+- Core: Minor performance improvements
+
+Miner changes:
+- SRBMinerMulti-v3.9.9 (update)
+- TeamBlackMiner-v2.51 (update)
+
+
 Changelog UG-Miner 6.9.13 2026/12/19
 ====================================
 

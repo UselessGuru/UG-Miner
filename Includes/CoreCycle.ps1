@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.13
-Version date:   2026/12/19
+Version:        6.9.14
+Version date:   2026/12/21
 #>
 
 using module .\Include.psm1
@@ -1515,11 +1515,11 @@ try {
         # Ensure a full cycle on first loop
         if ($Session.CycleStarts.Count -eq 1) { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime().AddSeconds($Session.Config.Interval) }
 
-        $Now = [DateTime]::Now
-        $NextLoopStart = if ($Session.Config.DryRun -and $Session.Config.BenchmarkAllPoolAlgorithmCombinations) { $Now.AddSeconds(0.5) } else { $Now.AddSeconds(1) }
+        $LoopDuration = if ($Session.Config.DryRun -and $Session.Config.BenchmarkAllPoolAlgorithmCombinations) { 0.5 } else { 1 }
+        $NextLoopStart = ([DateTime]::Now).AddSeconds($LoopDuration)
         do { 
             while ([DateTime]::Now -le $NextLoopStart) { Start-Sleep -Milliseconds 50 }
-            $Now = [DateTime]::Now
+            $NextLoopStart = ([DateTime]::Now).AddSeconds($LoopDuration)
 
             try { 
                 foreach ($Miner in $Session.MinersRunning.Where{ $_.Status -ne [MinerStatus]::DryRun }) { 
@@ -1582,7 +1582,7 @@ try {
                                         }
                                     }
                                     else { 
-                                        Write-Message -Level Verbose "$($Miner.Name) data sample discarded [$(($Sample.Hashrate.PSObject.Properties.Name.ForEach{ "$($_): $(($Sample.Hashrate.$_ | ConvertTo-Hash) -replace " ")$(if ($Session.Config.ShowShares) { " (Shares: A$($Sample.Shares.$_[0])+R$($Sample.Shares.$_[1])+I$($Sample.Shares.$_[2])=T$($Sample.Shares.$_[3]))" })" }) -join " & ")$(if ($Sample.PowerConsumption) { " | Power: $($Sample.PowerConsumption.ToString("N2"))W" })]$(if ($Miner.ValidDataSampleTimestamp -ne [DateTime]::MinValue) { " (Miner is warming up [$(([DateTime]::Now.ToUniversalTime() - $Miner.ValidDataSampleTimestamp).TotalSeconds.ToString("0") -replace "-0", "0") sec])" })"
+                                        Write-Message -Level Verbose "$($Miner.Name) data sample discarded [$(($Sample.Hashrate.PSObject.Properties.Name.ForEach{ "$($_): $(($Sample.Hashrate.$_ | ConvertTo-Hash) -replace " ")$(if ($Session.Config.ShowShares) { " (Shares: A$($Sample.Shares.$_[0])+R$($Sample.Shares.$_[1])+I$($Sample.Shares.$_[2])=T$($Sample.Shares.$_[3]))" })" }) -join " & ")$(if ($Sample.PowerConsumption) { " | Power: $($Sample.PowerConsumption.ToString("N2"))W" })]$(if ($Miner.ValidDataSampleTimestamp -ne [DateTime]::MinValue) { " (Miner is warming up [$([Int](([DateTime]::Now.ToUniversalTime() - $Miner.ValidDataSampleTimestamp).TotalSeconds) -replace "-0", "0") sec])" })"
                                         $Miner.StatusInfo = "$($Miner.Info) is warming up"
                                         $Miner.SubStatus = "warmingup"
                                     }
@@ -1591,26 +1591,29 @@ try {
                         }
 
                         # Stop miner, it has not provided hash rate on time
-                        if ([DateTime]::Now.ToUniversalTime().AddSeconds( - $Miner.WarmupTimes[0]) -gt $Miner.BeginTime -and $Miner.ValidDataSampleTimestamp -eq [DateTime]::MinValue) { 
-                            $Miner.StatusInfo = "$($Miner.Info) stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds"
-                            Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
-                            $Miner.SetStatus([MinerStatus]::Failed)
-                            $Session.MinersFailed += $Miner
-                            $Session.EndCycleMessage = " prematurely (miner failed)"
-                            $Session.Devices.Where{ $Miner.DeviceNames -contains $_.Name }.ForEach{ $_.Status = $Miner.Status; $_.StatusInfo = "Idle"; $_.SubStatus = $Miner.SubStatus }
-                            break
+                        if ($Miner.ValidDataSampleTimestamp -eq [DateTime]::MinValue) {
+                            if ([DateTime]::Now.ToUniversalTime().AddSeconds( - $Miner.WarmupTimes[0]) -gt $Miner.BeginTime) { 
+                                $Miner.StatusInfo = "$($Miner.Info) stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds"
+                                Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not provided first valid data sample in $($Miner.WarmupTimes[0]) seconds."
+                                $Miner.SetStatus([MinerStatus]::Failed)
+                                $Session.MinersFailed += $Miner
+                                $Session.EndCycleMessage = " prematurely (miner failed)"
+                                $Session.Devices.Where{ $Miner.DeviceNames -contains $_.Name }.ForEach{ $_.Status = $Miner.Status; $_.StatusInfo = "Idle"; $_.SubStatus = $Miner.SubStatus }
+                                break
+                            }
                         }
-
-                        $Seconds = (($Miner.DataCollectInterval * 5), 10 | Measure-Object -Maximum).Maximum * $Miner.Algorithms.Count
-                        # Miner stuck - no sample received in last 5 data collect intervals
-                        if ($Miner.ValidDataSampleTimestamp -gt [DateTime]::MinValue -and [DateTime]::Now.ToUniversalTime() -gt $Miner.DataSampleTimestamp.AddSeconds($Seconds)) { 
-                            $Miner.StatusInfo = "$($Miner.Info) stopped because it has not updated data for more than $Seconds seconds"
-                            Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not updated data for more than $Seconds seconds."
-                            $Miner.SetStatus([MinerStatus]::Failed)
-                            $Session.MinersFailed += $Miner
-                            $Session.EndCycleMessage = " prematurely (miner failed)"
-                            $Session.Devices.Where{ $Miner.DeviceNames -contains $_.Name }.ForEach{ $_.Status = $Miner.Status; $_.StatusInfo = "Idle"; $_.SubStatus = $Miner.SubStatus }
-                            break
+                        else { 
+                            $Seconds = (($Miner.DataCollectInterval * 5), 10 | Measure-Object -Maximum).Maximum
+                            # Miner stuck - no sample received in last 5 data collect intervals
+                            if ([DateTime]::Now.ToUniversalTime() -gt $Miner.DataSampleTimestamp.AddSeconds($Seconds)) { 
+                                $Miner.StatusInfo = "$($Miner.Info) stopped because it has not updated data for more than $Seconds seconds"
+                                Write-Message -Level Warn "Miner '$($Miner.Info)' stopped because it has not updated data for more than $Seconds seconds."
+                                $Miner.SetStatus([MinerStatus]::Failed)
+                                $Session.MinersFailed += $Miner
+                                $Session.EndCycleMessage = " prematurely (miner failed)"
+                                $Session.Devices.Where{ $Miner.DeviceNames -contains $_.Name }.ForEach{ $_.Status = $Miner.Status; $_.StatusInfo = "Idle"; $_.SubStatus = $Miner.SubStatus }
+                                break
+                            }
                         }
                     }
 
@@ -1646,7 +1649,7 @@ try {
             # - when not benchmarking: Interval time is over
         } while ($Session.NewMiningStatus -eq "Running" -and -not $Session.EndCycleMessage -and ([DateTime]::Now.ToUniversalTime() -le $Session.EndCycleTime -or $Session.MinersBenchmarkingOrMeasuring))
 
-        Remove-Variable NextLoopStart, Now
+        Remove-Variable LoopDuration, NextLoopStart
         #endregion
 
         # Set end cycle time to end brains loop to collect data
