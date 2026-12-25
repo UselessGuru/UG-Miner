@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.14
-Version date:   2026/12/21
+Version:        6.9.15
+Version date:   2026/12/25
 #>
 
 # Faster pearl on Nvidia 2xxx, 3xxx series. +5-20%.

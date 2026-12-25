@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.14
-Version date:   2026/12/21
+Version:        6.9.15
+Version date:   2026/12/25
 #>
 
 # Efficiency improvement for 30xx, 40xx, and 50xx series
@@ -54,7 +54,7 @@ if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "AMD" -or ($_.Ty
 $URL = "https://github.com/OneZeroMiner/onezerominer/releases/download/v1.8.7/onezerominer-win64-1.8.7.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\onezerominer.exe"
-$DeviceEnumerator = "Type_Slot"
+$DeviceEnumerator = "Bus_Type_Index"
 
 $Algorithms = @( 
     @{ Algorithms = @("CrypticHashV2", "");    Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo cryptix_ox8") }

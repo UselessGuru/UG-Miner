@@ -1,3 +1,12 @@
+Changelog UG-Miner 6.9.15 2026/12/25
+====================================
+
+Miner changes:
+- BzMiner-v101.00 (update)
+- SRBMinerMulti-v4.0.0 (update)
+- Wildrig-v1.0.15(beta)
+
+
 Changelog UG-Miner 6.9.14 2026/12/21
 ====================================
 
@@ -8,6 +17,7 @@ Improvements:
 Miner changes:
 - SRBMinerMulti-v3.9.9 (update)
 - TeamBlackMiner-v2.51 (update)
+- Wildrig-v1.0.14(beta)
 
 
 Changelog UG-Miner 6.9.13 2026/12/19

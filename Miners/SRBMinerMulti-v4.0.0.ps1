@@ -17,16 +17,20 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.14
-Version date:   2026/12/21
+Version:        6.9.15
+Version date:   2026/12/25
 #>
 
-# Added algorithm 'z0' (z0 Network) for GPUs, fee 2.0%*
-# Minor efficiency improvements on algorithm 'pearlhash' for NVIDIA 2000, 3000, 4000 and 5000 GPUs
+#  Added algorithm 'randommachina' (PowMachina coin) for CPUs*
+#  Added algorithm 'randomopca' (Opacra coin) for CPUs*
+#  Improved algorithm 'pearlhash' on AMD GPUs
+#  Efficiency improvements on algorithm 'pearlhash' for NVIDIA 5000 series GPUs
+#  Improved algorithm 'quantus' and 'z0' on NVIDIA and AMD GPUs
+#  Improved 'yespower' and 'yescrypt' based algorithms on CPU - leave on auto, don't set threads, affinity, etc.
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "CPU" -or $_.Type -eq "INTEL" -or ($_.Type -eq "AMD" -and $_.Architecture -notmatch "GCN[1-3]" -and $_.OpenCL.ClVersion -match "OpenCL C [2\.\d+]") -or ($_.OpenCL.ComputeCapability -gt "5.0" -and $_.OpenCL.DriverVersion -ge "510.00") })) { return }
 
-$URL = "https://github.com/doktor83/SRBMiner-Multi/releases/download/3.9.9/SRBMiner-Multi-3-9-9-win64.zip"
+$URL = "https://github.com/doktor83/SRBMiner-Multi/releases/download/4.0.0/SRBMiner-Multi-4-0-0-win64.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\SRBMiner-MULTI.exe"
 $DeviceEnumerator = "Type_Vendor_Slot"
@@ -85,6 +89,8 @@ $Algorithms = @(
     @{ Algorithms = @("YescryptR32", "");               Type = "AMD"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(90, 0);   ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm yescryptr32") }
     @{ Algorithms = @("Z0", "");                        Type = "AMD"; Fee = @(0.02);           MinMemGiBfree = 1;    WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " ";                       ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-intel --disable-gpu-nvidia --algorithm z0") }
 
+    @{ Algorithms = @("RandomMachina", "");        Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 15);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randommachina") }
+    @{ Algorithms = @("RandomOpca", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 15);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomopca") }
     @{ Algorithms = @("Argon2d16000", "");         Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 15);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm argon2d_16000") }
     @{ Algorithms = @("Argon2d500", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 15);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm argon2d_dynamic") }
     @{ Algorithms = @("Argon2Chukwa", "");         Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 15);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm argon2id_chukwa") }
@@ -97,6 +103,7 @@ $Algorithms = @(
 #   @{ Algorithms = @("CurveHash", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 20);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm curvehash") } # Not profitable with CPU
     @{ Algorithms = @("Ghostrider", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(180, 60); ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm ghostrider") }
     @{ Algorithms = @("Lyra2v2Webchain", "");      Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm lyra2v2_webchain") }
+    @{ Algorithms = @("MachinahashC", "");         Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 60);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randommachina") }
 #   @{ Algorithms = @("Mike", "");                 Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 60);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm mike") } # No results in time
     @{ Algorithms = @("MinotaurX", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(40, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm minotaurx") }
 #   @{ Algorithms = @("Panthera"), "";             Type = "CPU"; Fee = @(0);      WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm panthera") } # Broken with 2.7.1
@@ -104,6 +111,7 @@ $Algorithms = @(
     @{ Algorithms = @("RandomC64", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomc64 --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomL", "");              Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(60, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randoml --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomJuno", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(90, 20);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomjuno --Randomx-use-1gb-pages") }
+    @{ Algorithms = @("RandomOpca", "");           Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomopca --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomPCN", "");            Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(30, 0);   ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randompcn --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomScash", "");          Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(90, 20);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomscash --Randomx-use-1gb-pages") }
     @{ Algorithms = @("RandomScruple", "");        Type = "CPU"; Fee = @(0.0085); WarmupTimes = @(90, 20);  ExcludePools = @(@(), @()); Arguments = @(" --disable-gpu --algorithm randomscruple --Randomx-use-1gb-pages") }
@@ -220,7 +228,7 @@ $Algorithms = @(
     @{ Algorithms = @("YescryptR8", "");                Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(90, 30);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yescryptr8") }
     @{ Algorithms = @("YescryptR16", "");               Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(60, 30);  ExcludeGPUarchitectures = "^Pascal$";          ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yescryptr16") }
     @{ Algorithms = @("YescryptR32", "");               Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1;    WarmupTimes = @(90, 0);   ExcludeGPUarchitectures = "^Pascal$";          ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yescryptr32") }
-    @{ Algorithms = @("Yespower", "");                  Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(60, 40);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yespower") }
+    @{ Algorithms = @("Yespower", "");                  Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 1.24; WarmupTimes = @(60, 40);  ExcludeGPUarchitectures = "^Pascal$|^Turing$"; ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yespower") }
     @{ Algorithms = @("YespowerTide", "");              Type = "NVIDIA"; Fee = @(0.0085);         MinMemGiBfree = 4;    WarmupTimes = @(60, 40);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm yespowertide") }
     @{ Algorithms = @("Z0", "");                        Type = "NVIDIA"; Fee = @(0.02);           MinMemGiBfree = 1;    WarmupTimes = @(45, 0);   ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @());           Arguments = @(" --disable-cpu --disable-gpu-amd --disable-gpu-intel --algorithm z0") }
 )

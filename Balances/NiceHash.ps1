@@ -19,7 +19,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 Product:        UG-Miner
 File:           \Balances\NiceHash.ps1
 Version:        6.8.27
-Version date:   2026/12/21
+Version date:   2026/12/25
 #>
 
 if ($Config.NiceHashWallet) { 
