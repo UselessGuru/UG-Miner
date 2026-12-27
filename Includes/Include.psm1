@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
 $Global:DebugPreference       = "SilentlyContinue"
@@ -1873,7 +1873,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.15
+    # ZPool24hr & ZPoolPlus removed in v6.9.16
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"
@@ -2979,6 +2979,11 @@ function Get-Device {
         $Device.Bus_Vendor_Index   = @($Devices.Where{ $_.Vendor -eq $Device.Vendor -and $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64]}.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
         $Device.Bus_Platform_Index = @($Devices.Where{ $_.Platform -eq $Device.Platform -and $_.Model -notlike "Remote Display Adapter*" -and $_.Vendor -ne "CitrixSystemsInc" -and $_.Bus -is [Int64]}.Bus | Sort-Object).IndexOf([UInt16]$Device.Bus)
     }
+
+    $Devices.Where{ $_.Type -eq "CPU" -and $_.Vendor -notin $Session.SupportedCPUDeviceVendors }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported CPU vendor: '$($_.Vendor)'" }
+    $Devices.Where{ $_.Type -eq "GPU" -and $_.Vendor -notin $Session.SupportedGPUDeviceVendors }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported GPU vendor: '$($_.Vendor)'" }
+    $Devices.Where{ $_.State -ne [DeviceState]::Unsupported -and $_.Type -eq "GPU" -and -not ($_.CUDAversion -or $_.OpenCL.DriverVersion) }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported GPU model: '$($_.Model)'" }
+    $Devices.Where{ $_.State -ne [DeviceState]::Unsupported }.ForEach{ $_.Status = $_.SubStatus = "Idle"; if ($Session.Config.ExcludeDeviceName -contains $_.Name) { $_.State = [DeviceState]::Disabled; $_.StatusInfo = "Disabled (ExcludeDeviceName: '$($_.Name)')" } }
 
     $Devices
 }

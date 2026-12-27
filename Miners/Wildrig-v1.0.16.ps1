@@ -17,17 +17,17 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
-# improved pearlhash for NVIDIA Turing(including CMP40HX/CMP50HX), A100/CMP170HX and H100/H200 gpu's
-# slightly improved pearlhash for all other NVIDIA gpu's
+# improved pearlhash power efficiency for NVIDIA Blackwell gpu's
+# improved pearlhash for NVIDIA Data Center gpu's like H100/H200/B200
+# fixed pearlhash kernel 2 regression and improved further for NVIDIA Turing gpu's like 2080Ti/CMP50HX
 # improved quantus for NVIDIA gpu's
-# improved nebhash for NVIDIA gpu's
-# implemented z0 algorithm, 0% fee
-# fixed --gpu-vddc[-offset] for older drivers, now it will clamp to lowest possible value without crashing the gpu
-# critical errors now visible in HiveOS interface
+# fixed high stales amount for quantus
+# fixed some rare bug in quantus for NVIDIA gpu's
+# fixed incorrect gpu id of crashed gpu in HiveOS interface
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ ($_.Type -eq "AMD" -and $_.OpenCL.ClVersion -match "OpenCL C [1.2|2\.\d+]" -and $_.Architecture -notmatch "^GCN?$") -or $_.Type -eq "INTEL" -or ($_.OpenCL.ComputeCapability -ge "7.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"452.39.00" -and $_.Model -notmatch "^MX\d.+") })) { return }
 

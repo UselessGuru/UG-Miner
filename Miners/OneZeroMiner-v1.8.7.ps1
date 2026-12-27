@@ -18,7 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 Version:        6.9.15
-Version date:   2026/12/25
+Version date:   2026/12/27
 #>
 
 # Efficiency improvement for 30xx, 40xx, and 50xx series
@@ -56,23 +56,12 @@ $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\onezerominer.exe"
 $DeviceEnumerator = "Bus_Type_Index"
 
-$Algorithms = @( 
-    @{ Algorithms = @("CrypticHashV2", "");    Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo cryptix_ox8") }
-    @{ Algorithms = @("DynexSolve", "");       Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 120); ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo dynex") }
-    @{ Algorithms = @("Parano1d", "");         Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 15);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo noid") }
-#   @{ Algorithms = @("Poseidon2", "");        Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo quantus") } # AMD not supported (yet?) / [quantus] Failed to initialize workers: Unsupported vendor
-    @{ Algorithms = @("QHash", "");            Type = "AMD"; Fee = @(0.03); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo qhash") }
-    @{ Algorithms = @("Qhash", "XelisHashV3"); Type = "AMD"; Fee = @(0.03); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo qhash", " --a2 xelishashv3") }
-    @{ Algorithms = @("XelisHashV3", "");      Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo xelishashv3") }
+# Keep 1.8.7 for algorithm DynexSolve
 
-    @{ Algorithms = @("CrypticHashV2", "");    Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo cryptix_ox8") }
+$Algorithms = @( 
+    @{ Algorithms = @("DynexSolve", "");       Type = "AMD"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 120); ExcludeGPUarchitectures = " "; ExcludePools = @(@(), @()); Arguments = @(" --algo dynex") }
+
     @{ Algorithms = @("DynexSolve", "");       Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 120); ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo dynex") }
-    @{ Algorithms = @("Parano1d", "");         Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 15);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo noid") }
-    @{ Algorithms = @("PearlHash", "");        Type = "NVIDIA"; Fee = @(0.03); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = "^Pascal$|^Turing$"; ExcludePools = @(@(), @()); Arguments = @(" --algo pearlhash") }
-    @{ Algorithms = @("Poseidon2", "");        Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo quantus") }
-    @{ Algorithms = @("QHash", "");            Type = "NVIDIA"; Fee = @(0.03); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo qhash") }
-    @{ Algorithms = @("Qhash", "XelisHashV3"); Type = "NVIDIA"; Fee = @(0.03); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo qhash", " --a2 xelishashv3") }
-    @{ Algorithms = @("XelisHashV3", "");      Type = "NVIDIA"; Fee = @(0.02); MinMemGiBfree = 2; WarmupTimes = @(180, 10);  ExcludeGPUarchitectures = " ";                 ExcludePools = @(@(), @()); Arguments = @(" --algo xelishashv3") }
 )
 
 $Algorithms = $Algorithms.Where{ $MinerPools[0][$_.Algorithms[0]] }

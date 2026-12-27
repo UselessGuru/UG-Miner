@@ -288,6 +288,9 @@
           <div style="padding-top: 0.3rem;" title="Mark a miner as unavailable if the calculated biased earnings are&#10;x times higher than any other miner for the device & next best algorithm&#10;&#10;(min: 1, max: 99; default: 10)&#10;Set to 1 to disable this check"> Unrealistic biased earnings factor (device & algorithm)
             <input type="number" step=0.1 min=1 max=99.9 value=10 size=3 id="UnrealisticAlgorithmDeviceEarningsFactor" name="UnrealisticAlgorithmDeviceEarningsFactor" style="width: 3.4em; text-align:right;"> x higher
           </div>
+          <div style="padding-top: 0.3rem;" title="Mark a miner as unavailable if the calculated biased earnings are&#10;x times higher than any other miner for the device&#10;&#10;(min: 1, max: 99; default: 10)&#10;Set to 1 to disable this check"> Unrealistic biased earnings factor (device)
+            <input type="number" step=0.1 min=1 max=99.9 value=10 size=3 id="UnrealisticDeviceEarningsFactor" name="UnrealisticDeviceEarningsFactor" style="width: 3.4em; text-align:right;"> x higher
+          </div>
           <div style="padding-top: 0.3rem;" title="Mark a miner as unavailable if the calculated biased earnings are&#10;x times higher than the average earnings of all other miners with same algorithm & currency&#10;&#10;(min: 1, max: 99.9; default: 5)&#10;Set to 1 to disable this check">Unrealistic biased earnings factor (miner)
             <input type="number" step=0.1 min=1 max=99.9 value=5 size=3 id="UnrealisticMinerEarningsFactor" name="UnrealisticMinerEarningsFactor" style="width: 3.4em; text-align:right;"> x higher
           </div>
@@ -900,6 +903,7 @@
     if (config.IgnoreMinerFee) document.getElementById('IgnoreMinerFee').checked = true;
     document.getElementById('EarningsAdjustmentFactor').value = parseFloat(config.EarningsAdjustmentFactor).toFixed(1);
     document.getElementById('UnrealisticAlgorithmDeviceEarningsFactor').value = parseFloat(config.UnrealisticAlgorithmDeviceEarningsFactor).toFixed(1);
+    document.getElementById('UnrealisticDeviceEarningsFactor').value = parseFloat(config.UnrealisticDeviceEarningsFactor).toFixed(1);
     document.getElementById('UnrealisticMinerEarningsFactor').value = parseFloat(config.UnrealisticMinerEarningsFactor).toFixed(1);
     document.getElementById('MinerSwitchingThreshold').value = parseFloat(config.MinerSwitchingThreshold).toFixed(1);
     if (config.ShowShares) document.getElementById('ShowShares').checked = true;
@@ -1320,6 +1324,7 @@
         config.IgnoreMinerFee = document.getElementById('IgnoreMinerFee').checked;
         config.EarningsAdjustmentFactor = parseFloat(document.getElementById('EarningsAdjustmentFactor').value);
         config.UnrealisticAlgorithmDeviceEarningsFactor = parseFloat(document.getElementById('UnrealisticAlgorithmDeviceEarningsFactor').value);
+        config.UnrealisticDeviceEarningsFactor = parseFloat(document.getElementById('UnrealisticDeviceEarningsFactor').value);
         config.UnrealisticMinerEarningsFactor = parseFloat(document.getElementById('UnrealisticMinerEarningsFactor').value);
         config.MinerSwitchingThreshold = parseFloat(document.getElementById('MinerSwitchingThreshold').value);
         config.ShowShares = document.getElementById('ShowShares').checked;

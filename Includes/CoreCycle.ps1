@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
 using module .\Include.psm1
@@ -982,31 +982,36 @@ try {
         # Add reason 'Config.DisableCpuMiningOnBattery' for CPU miners when running on battery
         if ($Session.Config.DisableCpuMiningOnBattery -and (Get-CimInstance CIM_Battery).BatteryStatus -eq 1) { $Miners.Where{ $_.Type -eq "CPU" }.ForEach{ [Void]$_.Reasons.Add("Config.DisableCpuMiningOnBattery") } }
 
-        # Add reason 'Unrealistic earnings...' for miners with earnings > x times higher than any other miner for this device & algorithm
-        if ($Session.Config.UnrealisticAlgorithmDeviceEarningsFactor -gt 1) { 
-            ($Miners.Where{ $_.Available -and -not $_.Reasons.Count -and -not $_.Benchmark -and -not $_.MeasurePowerConsumption } | Group-Object { $_.BaseName_Version_Device.Split('-')[-1] }).ForEach{ 
-                $HighestEarningAlgorithm = ($_.Group | Sort-Object -Property Earnings_Bias -Descending | Select-Object -Index 0).Workers.Pool.Algorithm
-                if ($ReasonableEarnings = ($_.Group.Where{ $_.Workers.Pool.Algorithm -ne $HighestEarningAlgorithm } | Sort-Object -Property Earnings_Bias -Descending | Select-Object -Index 0).Earnings_Bias * $Session.Config.UnrealisticAlgorithmDeviceEarningsFactor) { 
-                    $_.Group.Where{ $_.Group.Count -gt 1 -and $_.Earnings -gt $ReasonableEarnings }.ForEach{ 
+        ($Miners.Where{ $_.Available -and -not $_.Reasons.Count -and -not $_.Benchmark -and -not $_.MeasurePowerConsumption } | Group-Object { $_.BaseName_Version_Device.Split('-')[-1] }).ForEach{ 
+            # Add reason 'Unrealistic earnings...' for miners with earnings > x times higher than any other miner for this device
+            if ($Session.Config.UnrealisticDeviceEarningsFactor -gt 1) { 
+                $ReasonableEarnings = ($_.Group | Sort-Object -Property Earnings_Bias -Descending)[1].Earnings_Bias * $Session.Config.UnrealisticAlgorithmDeviceEarningsFactor
+                $_.Group.Where{ $_.Earnings_Bias -gt $ReasonableEarnings }.ForEach{ 
+                    [Void]$_.Reasons.Add("Unrealistic earnings (biased earnings more than $($Session.Config.UnrealisticDeviceEarningsFactor)x higher than any other miner for this device)")
+                }
+            }
+
+            # Add reason 'Unrealistic earnings...' for miners with earnings > x times higher than any other miner for this device & algorithm
+            elseif ($Session.Config.UnrealisticAlgorithmDeviceEarningsFactor -gt 1) { 
+                $HighestEarningAlgorithm = ($_.Group | Sort-Object -Property Earnings_Bias -Descending)[0].Workers.Pool.Algorithm
+                if ($ReasonableEarnings = ($_.Group.Where{ $_.Workers.Pool.Algorithm -eq $HighestEarningAlgorithm } | Sort-Object -Property Earnings_Bias -Descending)[1].Earnings_Bias * $Session.Config.UnrealisticAlgorithmDeviceEarningsFactor) { 
+                    $_.Group.Where{ $_.Earnings_Bias -gt $ReasonableEarnings }.ForEach{ 
                         [Void]$_.Reasons.Add("Unrealistic earnings (biased earnings more than $($Session.Config.UnrealisticAlgorithmDeviceEarningsFactor)x higher than any other miner for this device & algorithm)")
                     }
                 }
             }
-            Remove-Variable HighestEarningAlgorithm, ReasonableEarnings -ErrorAction Ignore
-        }
 
-        # Add reason 'Unrealistic earnings (biased earnings...' for miners with unrealistic earnings > x times higher than average of the next best 10% or at least 5 available miners
-        if ($Session.Config.UnrealisticMinerEarningsFactor -gt 1) { 
-            ($Miners.Where{ $_.Available -and -not $_.Reasons.Count -and -not $_.Benchmark -and -not $_.MeasurePowerConsumption } | Group-Object { $_.BaseName_Version_Device.Split('-')[-1] }).ForEach{ 
+            # Add reason 'Unrealistic earnings (biased earnings...' for miners with unrealistic earnings > x times higher than average of the next best 10% or at least 5 available miners
+            elseif ($Session.Config.UnrealisticMinerEarningsFactor -gt 1) { 
                 if ($ReasonableEarnings = ($_.Group | Sort-Object -Property Earnings_Bias -Descending | Select-Object -Skip 1 -First (5, [Math]::Floor($_.Group.Count / 10) | Measure-Object -Maximum).Maximum | Measure-Object Earnings_Bias -Average).Average * $Session.Config.UnrealisticMinerEarningsFactor) { 
-                    $_.Group.Where{ $_.Group.Count -ge 5 -and $_.Earnings -gt $ReasonableEarnings }.ForEach{ 
+                    $_.Group.Where{ $_.Group.Count -ge 5 -and $_.Earnings_Bias -gt $ReasonableEarnings }.ForEach{ 
                         [Void]$_.Reasons.Add("Unrealistic earnings (biased earnings more than $($Session.Config.UnrealisticMinerEarningsFactor)x higher than the next best $($Group.Count - 1) miners available miners)")
                     }
                 }
             }
-            Remove-Variable ReasonableEarnings -ErrorAction Ignore
-        } 
-        
+        }
+        Remove-Variable HighestEarningAlgorithm, ReasonableEarnings -ErrorAction Ignore
+
         $Session.MinersMissingBinary = ($Miners.Where{ -not $_.Reasons.Count } | Group-Object -Property Path).Where{ -not [System.IO.File]::Exists($_.Name) }.Group.ForEach{ 
             [Void]$_.Reasons.Add("Binary missing")
             $_

@@ -2,52 +2,52 @@
   "Algorithm": {
     "Autolykos2": {
       "Algorithm": "Autolykos2",
-      "BlockHeight": 1945269,
+      "BlockHeight": 1946862,
       "CoinName": "Ergo",
       "Currency": "ERG",
-      "DAGsize": 7397046090,
-      "Epoch": 1494,
-      "Updated": "2026-12-24T15:02:44.931708Z",
+      "DAGsize": 7766895465,
+      "Epoch": 1496,
+      "Updated": "2026-12-26T19:54:36.5557464Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "EtcHash": {
       "Algorithm": "EtcHash",
-      "BlockHeight": 25989266,
+      "BlockHeight": 26003368,
       "CoinName": "Ethereum Classic",
       "Currency": "ETC",
       "DAGsize": 4722786176,
       "Epoch": 435,
-      "Updated": "2026-12-24T15:02:44.9528668Z",
+      "Updated": "2026-12-26T19:54:36.5818991Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "Ethash": {
       "Algorithm": "Ethash",
-      "BlockHeight": 25722217,
+      "BlockHeight": 25736586,
       "CoinName": "Ethereum PoW",
       "Currency": "ETHW",
       "DAGsize": 8279553664,
       "Epoch": 859,
-      "Updated": "2026-12-24T15:02:44.9468567Z",
+      "Updated": "2026-12-26T19:54:36.5736962Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "EvrProgPow": {
       "Algorithm": "EvrProgPow",
-      "BlockHeight": 2167764,
+      "BlockHeight": 2170998,
       "CoinName": "Everus",
       "Currency": "EVR",
       "DAGsize": 4747951744,
       "Epoch": 182,
-      "Updated": "2026-12-25T03:39:34.8793575Z",
+      "Updated": "2026-12-27T10:03:46.3638581Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "FiroPow": {
       "Algorithm": "FiroPow",
-      "BlockHeight": 1435163,
+      "BlockHeight": 1436363,
       "CoinName": "Firo",
       "Currency": "FIRO",
       "DAGsize": 6945764992,
       "Epoch": 700,
-      "Updated": "2026-12-24T15:02:45.1888522Z",
+      "Updated": "2026-12-26T19:54:36.8048407Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "FishHash": {
@@ -72,110 +72,110 @@
     },
     "KawPow": {
       "Algorithm": "KawPow",
-      "BlockHeight": 11743835,
+      "BlockHeight": 11767883,
       "CoinName": "Quai Network",
       "Currency": "QUAI",
-      "DAGsize": 14218685056,
-      "Epoch": 1567,
-      "Updated": "2026-12-24T15:02:44.9227705Z",
+      "DAGsize": 14252243072,
+      "Epoch": 1571,
+      "Updated": "2026-12-26T19:54:36.5599014Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "MeowPow": {
       "Algorithm": "MeowPow",
-      "BlockHeight": 2200036,
+      "BlockHeight": 2203147,
       "CoinName": "Meowcoin",
       "Currency": "MEWC",
       "DAGsize": 10972298368,
       "Epoch": 295,
-      "Updated": "2026-12-25T03:47:27.4060263Z",
-      "URL": "https://api.mewccrypto.com/mining-info"
+      "Updated": "2026-12-27T10:04:38.3769163Z",
+      "URL": "https://www.zpool.ca/api/currencies"
     },
     "Octopus": {
       "Algorithm": "Octopus",
-      "BlockHeight": 163199767,
+      "BlockHeight": 163402646,
       "CoinName": "Conflux Network",
       "Currency": "CFX",
       "DAGsize": 9546228992,
       "Epoch": 313,
-      "Updated": "2026-12-24T15:02:44.8941216Z",
+      "Updated": "2026-12-26T19:54:36.5184298Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "PhiHash": {
       "Algorithm": "PhiHash",
-      "BlockHeight": 3083092,
+      "BlockHeight": 3096029,
       "CoinName": "PHI Token",
       "Currency": "PHI",
       "DAGsize": 1090514816,
       "Epoch": 2,
-      "Updated": "2026-12-25T03:47:27.0380049Z",
-      "URL": "https://explorer.phicoin.net/api/getblockcount"
+      "Updated": "2026-12-27T10:03:46.5878115Z",
+      "URL": "https://www.zpool.ca/api/currencies"
     },
     "ProgPow": {
       "Algorithm": "ProgPow",
-      "BlockHeight": 3855543,
+      "BlockHeight": 3858748,
       "CoinName": "Epic Chain",
       "Currency": "EPIC",
       "DAGsize": 2164257664,
       "Epoch": 130,
-      "Updated": "2026-12-24T15:02:44.8898484Z",
+      "Updated": "2026-12-26T19:54:36.5306248Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "ProgPowTelestai": {
       "Algorithm": "ProgPowTelestai",
-      "BlockHeight": 1248999,
+      "BlockHeight": 1252200,
       "CoinName": "Telestai",
       "Currency": "TLS",
       "DAGsize": 1962932096,
       "Epoch": 106,
-      "Updated": "2026-12-25T03:41:35.1732938Z",
+      "Updated": "2026-12-27T10:04:38.529155Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "ProgPowZ": {
       "Algorithm": "ProgPowZ",
-      "BlockHeight": 3960597,
+      "BlockHeight": 3963748,
       "CoinName": "Zano",
       "Currency": "ZANO",
       "DAGsize": 2197814912,
       "Epoch": 134,
-      "Updated": "2026-12-24T15:02:44.8868753Z",
-      "URL": "https://whattomine.com/coins.json"
+      "Updated": "2026-12-26T19:54:36.8682624Z",
+      "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "SCCpow": {
       "Algorithm": "SCCpow",
-      "BlockHeight": 1584411,
+      "BlockHeight": 1586186,
       "CoinName": "StakeCube coin",
       "Currency": "SCC",
       "DAGsize": 5192543872,
       "Epoch": 491,
-      "Updated": "2026-12-25T03:40:35.1964675Z",
+      "Updated": "2026-12-27T10:03:46.6314406Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "XHash": {
       "Algorithm": "XHash",
-      "BlockHeight": 69846,
+      "BlockHeight": 70214,
       "CoinName": "Parallax",
       "Currency": "LAX",
       "DAGsize": 1107293056,
       "Epoch": 4,
-      "Updated": "2026-12-24T15:02:45.2196637Z",
+      "Updated": "2026-12-26T19:54:36.8473454Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     }
   },
   "Currency": {
     "*": {
-      "BlockHeight": 163199767,
+      "BlockHeight": 163402646,
       "Currency": "*",
-      "DAGsize": 14218685056,
+      "DAGsize": 14252243072,
       "Epoch": 3222
     },
     "CFX": {
       "Algorithm": "Octopus",
-      "BlockHeight": 163199767,
+      "BlockHeight": 163402646,
       "CoinName": "Conflux Network",
       "Currency": "CFX",
       "DAGsize": 9546228992,
       "Epoch": 313,
-      "Updated": "2026-12-24T15:02:44.8941216Z",
+      "Updated": "2026-12-26T19:54:36.5184298Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "CMS": {
@@ -190,82 +190,82 @@
     },
     "EPIC": {
       "Algorithm": "ProgPow",
-      "BlockHeight": 3855543,
+      "BlockHeight": 3858748,
       "CoinName": "Epic Chain",
       "Currency": "EPIC",
       "DAGsize": 2164257664,
       "Epoch": 130,
-      "Updated": "2026-12-24T15:02:44.8898484Z",
+      "Updated": "2026-12-26T19:54:36.5306248Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "ERG": {
       "Algorithm": "Autolykos2",
-      "BlockHeight": 1945269,
+      "BlockHeight": 1946862,
       "CoinName": "Ergo",
       "Currency": "ERG",
-      "DAGsize": 7397046090,
-      "Epoch": 1494,
-      "Updated": "2026-12-24T15:02:44.931708Z",
+      "DAGsize": 7766895465,
+      "Epoch": 1496,
+      "Updated": "2026-12-26T19:54:36.5557464Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "ETC": {
       "Algorithm": "EtcHash",
-      "BlockHeight": 25989266,
+      "BlockHeight": 26003368,
       "CoinName": "Ethereum Classic",
       "Currency": "ETC",
       "DAGsize": 4722786176,
       "Epoch": 435,
-      "Updated": "2026-12-24T15:02:44.9528668Z",
+      "Updated": "2026-12-26T19:54:36.5818991Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "ETHW": {
       "Algorithm": "Ethash",
-      "BlockHeight": 25722217,
+      "BlockHeight": 25736586,
       "CoinName": "Ethereum PoW",
       "Currency": "ETHW",
       "DAGsize": 8279553664,
       "Epoch": 859,
-      "Updated": "2026-12-24T15:02:44.9468567Z",
+      "Updated": "2026-12-26T19:54:36.5736962Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "EVR": {
       "Algorithm": "EvrProgPow",
-      "BlockHeight": 2167764,
+      "BlockHeight": 2170998,
       "CoinName": "Everus",
       "Currency": "EVR",
       "DAGsize": 4747951744,
       "Epoch": 182,
-      "Updated": "2026-12-25T03:39:34.8793575Z",
+      "Updated": "2026-12-27T10:03:46.3638581Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "FIRO": {
       "Algorithm": "FiroPow",
-      "BlockHeight": 1435163,
+      "BlockHeight": 1436363,
       "CoinName": "Firo",
       "Currency": "FIRO",
       "DAGsize": 6945764992,
       "Epoch": 700,
-      "Updated": "2026-12-24T15:02:45.1888522Z",
+      "Updated": "2026-12-26T19:54:36.8048407Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "FREN": {
       "Algorithm": "KawPow",
-      "BlockHeight": 3787105,
+      "BlockHeight": 3792774,
       "CoinName": "Frencoin",
       "Currency": "FREN",
-      "DAGsize": 5318374784,
-      "Epoch": 506,
-      "Updated": "2026-12-25T03:21:31.8275875Z",
+      "DAGsize": 5326764416,
+      "Epoch": 507,
+      "Updated": "2026-12-27T10:03:46.3872859Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "GAEL": {
       "Algorithm": "KawPow",
-      "BlockHeight": 128299,
+      "BlockHeight": 129861,
       "CoinName": "Gaelium",
       "Currency": "GAEL",
       "DAGsize": 1233124736,
       "Epoch": 19,
-      "Updated": "2026-12-25T03:43:34.8574276Z",
+      "Updated": "2026-12-27T10:00:46.2506512Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "IRON": {
@@ -280,12 +280,12 @@
     },
     "KIIRO": {
       "Algorithm": "FiroPow",
-      "BlockHeight": 718366,
+      "BlockHeight": 719668,
       "CoinName": "Kiiro coin",
       "Currency": "KIIRO",
-      "DAGsize": 5721030272,
-      "Epoch": 554,
-      "Updated": "2026-12-24T15:02:45.1943473Z",
+      "DAGsize": 5729416832,
+      "Epoch": 555,
+      "Updated": "2026-12-26T19:54:36.8152619Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "KLS": {
@@ -300,22 +300,22 @@
     },
     "KRGN": {
       "Algorithm": "KawPow",
-      "BlockHeight": 212023,
+      "BlockHeight": 213528,
       "CoinName": "Kerrigan",
       "Currency": "KRGN",
       "DAGsize": 1325397376,
       "Epoch": 30,
-      "Updated": "2026-12-25T03:43:34.905645Z",
+      "Updated": "2026-12-27T09:44:46.3509846Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "LAX": {
       "Algorithm": "XHash",
-      "BlockHeight": 69846,
+      "BlockHeight": 70214,
       "CoinName": "Parallax",
       "Currency": "LAX",
       "DAGsize": 1107293056,
       "Epoch": 4,
-      "Updated": "2026-12-24T15:02:45.2196637Z",
+      "Updated": "2026-12-26T19:54:36.8473454Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "LRS": {
@@ -330,72 +330,72 @@
     },
     "MEWC": {
       "Algorithm": "MeowPow",
-      "BlockHeight": 2200036,
+      "BlockHeight": 2203147,
       "CoinName": "Meowcoin",
       "Currency": "MEWC",
       "DAGsize": 10972298368,
       "Epoch": 295,
-      "Updated": "2026-12-25T03:47:27.4060263Z",
-      "URL": "https://api.mewccrypto.com/mining-info"
+      "Updated": "2026-12-27T10:04:38.3769163Z",
+      "URL": "https://www.zpool.ca/api/currencies"
     },
     "NEOX": {
       "Algorithm": "KawPow",
-      "BlockHeight": 2404256,
+      "BlockHeight": 2407481,
       "CoinName": "Neoxa",
       "Currency": "NEOX",
       "DAGsize": 3774872704,
       "Epoch": 322,
-      "Updated": "2026-12-25T03:41:35.0793885Z",
+      "Updated": "2026-12-27T10:04:38.4040715Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "OCTA": {
       "Algorithm": "Ethash",
-      "BlockHeight": 11014553,
+      "BlockHeight": 11029292,
       "CoinName": "OctaSpace",
       "Currency": "OCTA",
       "DAGsize": 4169135744,
       "Epoch": 369,
-      "Updated": "2026-12-24T15:02:44.9563994Z",
+      "Updated": "2026-12-26T19:54:36.5853918Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "PHI": {
       "Algorithm": "PhiHash",
-      "BlockHeight": 3083092,
+      "BlockHeight": 3096029,
       "CoinName": "PHI Token",
       "Currency": "PHI",
       "DAGsize": 1090514816,
       "Epoch": 2,
-      "Updated": "2026-12-25T03:47:27.0380049Z",
-      "URL": "https://explorer.phicoin.net/api/getblockcount"
+      "Updated": "2026-12-27T10:03:46.5878115Z",
+      "URL": "https://www.zpool.ca/api/currencies"
     },
     "QKC": {
       "Algorithm": "Ethash",
-      "BlockHeight": 24636471,
+      "BlockHeight": 24655823,
       "CoinName": "QuarkChain",
       "Currency": "QKC",
       "DAGsize": 7977565312,
       "Epoch": 823,
-      "Updated": "2026-12-24T15:02:44.9499811Z",
+      "Updated": "2026-12-26T19:54:36.5779661Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "QUAI": {
       "Algorithm": "KawPow",
-      "BlockHeight": 11743835,
+      "BlockHeight": 11767883,
       "CoinName": "Quai Network",
       "Currency": "QUAI",
-      "DAGsize": 14218685056,
-      "Epoch": 1567,
-      "Updated": "2026-12-24T15:02:44.9227705Z",
+      "DAGsize": 14252243072,
+      "Epoch": 1571,
+      "Updated": "2026-12-26T19:54:36.5599014Z",
       "URL": "https://whattomine.com/coins.json"
     },
     "RVN": {
       "Algorithm": "KawPow",
-      "BlockHeight": 4683271,
+      "BlockHeight": 4686518,
       "CoinName": "Ravencoin",
       "Currency": "RVN",
       "DAGsize": 6325006208,
       "Epoch": 626,
-      "Updated": "2026-12-25T03:40:35.1860632Z",
+      "Updated": "2026-12-27T10:03:46.6237891Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "SATOX": {
@@ -410,62 +410,62 @@
     },
     "SCC": {
       "Algorithm": "SCCpow",
-      "BlockHeight": 1584411,
+      "BlockHeight": 1586186,
       "CoinName": "StakeCube coin",
       "Currency": "SCC",
       "DAGsize": 5192543872,
       "Epoch": 491,
-      "Updated": "2026-12-25T03:40:35.1964675Z",
+      "Updated": "2026-12-27T10:03:46.6314406Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "TLS": {
       "Algorithm": "ProgPowTelestai",
-      "BlockHeight": 1248999,
+      "BlockHeight": 1252200,
       "CoinName": "Telestai",
       "Currency": "TLS",
       "DAGsize": 1962932096,
       "Epoch": 106,
-      "Updated": "2026-12-25T03:41:35.1732938Z",
+      "Updated": "2026-12-27T10:04:38.529155Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "XNA": {
       "Algorithm": "KawPow",
-      "BlockHeight": 1925558,
+      "BlockHeight": 1928808,
       "CoinName": "Neurai",
       "Currency": "XNA",
-      "DAGsize": 3238002304,
-      "Epoch": 258,
-      "Updated": "2026-12-25T03:39:35.1439757Z",
+      "DAGsize": 3246391168,
+      "Epoch": 259,
+      "Updated": "2026-12-27T10:02:46.574568Z",
       "URL": "https://www.zpool.ca/api/currencies"
     },
     "ZANO": {
       "Algorithm": "ProgPowZ",
-      "BlockHeight": 3960597,
+      "BlockHeight": 3963748,
       "CoinName": "Zano",
       "Currency": "ZANO",
       "DAGsize": 2197814912,
       "Epoch": 134,
-      "Updated": "2026-12-24T15:02:44.8868753Z",
-      "URL": "https://whattomine.com/coins.json"
+      "Updated": "2026-12-26T19:54:36.8682624Z",
+      "URL": "https://pool.rplant.xyz/api/currencies"
     },
     "ABRS": {
       "Algorithm": "KawPow",
-      "BlockHeight": 157249,
+      "BlockHeight": 160238,
       "CoinName": "auroraborealis",
       "Currency": "ABRS",
-      "DAGsize": 1258290304,
-      "Epoch": 22,
-      "Updated": "2026-12-24T15:02:45.1777256Z",
+      "DAGsize": 1266673792,
+      "Epoch": 23,
+      "Updated": "2026-12-26T19:54:36.7917904Z",
       "URL": "https://pool.rplant.xyz/api/currencies"
     }
   },
   "Updated": {
-    "https://explorer.parallaxchain.org/api/v2/stats": "2026-12-24T09:27:28.1002433Z",
-    "https://pool.rplant.xyz/api/currencies": "2026-12-24T15:02:45.241515Z",
-    "https://whattomine.com/coins.json": "2026-12-24T15:02:44.9583515Z",
-    "https://www.zpool.ca/api/currencies": "2026-12-25T03:43:34.9056667Z",
+    "https://explorer.parallaxchain.org/api/v2/stats": "2026-12-26T10:56:17.083976Z",
+    "https://pool.rplant.xyz/api/currencies": "2026-12-26T19:54:36.8723655Z",
+    "https://whattomine.com/coins.json": "2026-12-26T19:54:36.5875206Z",
+    "https://www.zpool.ca/api/currencies": "2026-12-27T10:04:38.5291896Z",
     "https://www.coinexplorer.net/api/v1/SCC/block/latest": "2026-10-10T19:39:14.4888446Z",
-    "https://explorer.phicoin.net/api/getblockcount": "2026-12-25T03:47:27.0380348Z",
-    "https://api.mewccrypto.com/mining-info": "2026-12-25T03:47:27.4060742Z"
+    "https://explorer.phicoin.net/api/getblockcount": "2026-12-26T13:38:13.9745387Z",
+    "https://api.mewccrypto.com/mining-info": "2026-12-26T18:23:09.5661313Z"
   }
 }

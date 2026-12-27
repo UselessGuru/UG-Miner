@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Balances\HashCryptos.ps1
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName

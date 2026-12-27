@@ -1,10 +1,28 @@
+Changelog UG-Miner 6.9.16 2026/12/27
+====================================
+
+Enhancements:
+- Core: Added configuration parameter 'UnrealisticDeviceEarningsFactor' (default value: 10)
+- Web GUI: Increase icon size
+
+Fixes:
+- Core: Unsupported devices not remaining unsupported after Stop- & Start-Mining (regression from 6.9.14)
+
+Improvements:
+- Core: Minor performance improvements
+
+Miner changes:
+- OneZeroMiner-v1.8.8 (update, keep OneZeroMiner-v1.8.7 for algorithm DynexSolve)
+- Wildrig-v1.0.16 (update)
+
+
 Changelog UG-Miner 6.9.15 2026/12/25
 ====================================
 
 Miner changes:
 - BzMiner-v101.00 (update)
 - SRBMinerMulti-v4.0.0 (update)
-- Wildrig-v1.0.15(beta)
+- Wildrig-v1.0.15(beta) (update)
 
 
 Changelog UG-Miner 6.9.14 2026/12/21
@@ -17,7 +35,7 @@ Improvements:
 Miner changes:
 - SRBMinerMulti-v3.9.9 (update)
 - TeamBlackMiner-v2.51 (update)
-- Wildrig-v1.0.14(beta)
+- Wildrig-v1.0.14(beta) (update)
 
 
 Changelog UG-Miner 6.9.13 2026/12/19

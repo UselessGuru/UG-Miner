@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           UG-Miner.ps1
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
 using module .\Includes\Include.psm1
@@ -254,9 +254,11 @@ param(
     [Parameter (Mandatory = $false)]
     [String]$UIstyle = "light", # light or full. Defines level of info displayed in main text window
     [Parameter (Mandatory = $false)]
-    [Double]$UnrealisticAlgorithmDeviceEarningsFactor = 10, # Ignore miner if resulting earnings are more than $.UnrealisticAlgorithmDeviceEarningsFactor higher than any other miner for the device & algorithm
+    [Double]$UnrealisticAlgorithmDeviceEarningsFactor = 10, # Ignore miner if resulting earnings are more than $UnrealisticAlgorithmDeviceEarningsFactor higher than any other miner for the device & algorithm
     [Parameter (Mandatory = $false)]
-    [Double]$UnrealisticMinerEarningsFactor = 5, # Ignore miner if resulting earnings are more than $UnrealisticAlgorithmDeviceEarningsFactor higher than average earnings of all other miners with same algorithm
+    [Double]$UnrealisticDeviceEarningsFactor = 10, # Ignore miner if resulting earnings are more than $UnrealisticDeviceEarningsFactor higher than any other miner for the device & algorithm
+    [Parameter (Mandatory = $false)]
+    [Double]$UnrealisticMinerEarningsFactor = 5, # Ignore miner if resulting earnings are more than $UnrealisticMinerEarningsFactor higher than average earnings of all other miners with same algorithm
     [Parameter (Mandatory = $false)]
     [Double]$UnrealisticPoolPriceFactor = 10, # Mark pool unavailable if current price data in pool API is more than $UnrealisticPoolPriceFactor higher than previous price
     [Parameter (Mandatory = $false)]
@@ -324,7 +326,7 @@ $Session.Branding = @{
     BrandName    = "UG-Miner"
     BrandWebSite = "https://github.com/UselessGuru/UG-Miner"
     ProductLabel = "UG-Miner"
-    Version      = [System.Version]"6.9.15"
+    Version      = [System.Version]"6.9.16"
 }
 $Session.ScriptStartTime = (Get-Process -Id $PID).StartTime.ToUniversalTime()
 
@@ -867,11 +869,6 @@ if ($Session.Devices.Where{ $_.Type -eq "GPU" -and $_.Vendor -eq "AMD" }.OpenCL.
     (New-Object -ComObject Wscript.Shell).Popup("The OpenCL driver installation for AMD GPU devices is incomplete.`nPlease create the missing registry key as described here:`n`nhttps://github.com/ethereum-mining/ethminer/issues/2001#issuecomment-662288143`n`n$($Session.Branding.ProductLabel) will shut down.", 0, "Terminating error - cannot continue!", 4112) | Out-Null
     exit
 }
-
-$Session.Devices.Where{ $_.Type -eq "CPU" -and $_.Vendor -notin $Session.SupportedCPUDeviceVendors }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported CPU vendor: '$($_.Vendor)'" }
-$Session.Devices.Where{ $_.Type -eq "GPU" -and $_.Vendor -notin $Session.SupportedGPUDeviceVendors }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported GPU vendor: '$($_.Vendor)'" }
-$Session.Devices.Where{ $_.State -ne [DeviceState]::Unsupported -and $_.Type -eq "GPU" -and -not ($_.CUDAversion -or $_.OpenCL.DriverVersion) }.ForEach{ $_.State = [DeviceState]::Unsupported; $_.Status = "Unavailable"; $_.StatusInfo = "Unsupported GPU model: '$($_.Model)'" }
-$Session.Devices.Where{ $_.State -ne [DeviceState]::Unsupported }.ForEach{ $_.Status = $_.SubStatus = "Idle"; if ($Session.Config.ExcludeDeviceName -contains $_.Name) { $_.State = [DeviceState]::Disabled; $_.StatusInfo = "Disabled (ExcludeDeviceName: '$($_.Name)')" } }
 
 # Build driver version table
 $Session.DriverVersion = [PSCustomObject]@{ }

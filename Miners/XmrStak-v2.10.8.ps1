@@ -17,8 +17,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.15
-Version date:   2026/12/25
+Version:        6.9.16
+Version date:   2026/12/27
 #>
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -ne "NVIDIA" -or $_.OpenCL.ComputeCapability -ge "5.0" })) { return }
