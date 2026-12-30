@@ -240,7 +240,7 @@ A separate section can be added to for each pool. If a pool is listed in this fi
   This adds a multiplicator on estimations presented by the pool  
   (e.g. You feel that a pool is exaggerating its estimations by 10%: Set EarningsAdjustmentFactor to 0.9)
 - ExcludeRegion [REGION]  
-  One or more of 'Australia', 'Asia', 'Brazil', 'Canada', 'Europe', 'HongKong', 'India', 'Kazakhstan', 'Russia', 'USA East', 'USA West'
+  One or more of 'Asia', 'Australia', 'Brazil', 'Canada', 'Europe', 'HongKong', 'India', 'Kazakhstan', 'Russia', 'USA East', 'USA West'
 - MinWorker [Number]  
   Minimum workers mining the algorithm at the pool; if less miners are mining the algorithm then the pool will be markes as unavailable
 - PayoutThreshold [CURRENCY: Value]  
@@ -357,7 +357,7 @@ It will then mine for UselessGuru for the configured duration.
 Example for default parameters (15 minutes):
 
 - UG-Miner was started at 10:00h
-- First donation cycle starts somewhen between 10:01h and 23:45h and will then donate for 15 minutes. After that it will mine for you again until the next donation run.
+- First donation cycle starts somewhen between 10:00h and 23:45h and will then donate for 15 minutes. After that it will mine for you again until the next donation run.
 - After 00:00h the donation start time is randomized again.
 - When donation start time is reached it will mine to the donation wallet/username for 15 minutes. After that it will mine for you again until the next donation run.
 The donation data is stored in '[UG-Miner directory]\Data\DonationData.json'.  
@@ -366,12 +366,7 @@ All donation times and addresses are recorded in the donation log file '[UG-Mine
 ## Known issues
 
 - Balances tracker / Earnings graph: Date change does not respect local time zone (accumulated data is calculated in UTC time)
-
-## Experimental support for running multiple instances (not recommended)
-
-More than one instance of UG-Miner can run on the same rig. Each instance must be placed in its own directory.  
-You must use non-overlapping port ranges (configuration item 'APIport').  
-Do not use the same miner devices in more than one instance (this will give invalid hash rate & power consumption readings causing incorrect best miner selection).
+- Running multiple instances of UG-Miner simultaneously is not supported.
 
 ## Copyright & licenses
 
