@@ -116,16 +116,16 @@ You must not combine '+' and '-' concurrently.
 This parameter is not case sensitive. 
 
 #### Examples:
-Algorithm list: '-Ethash':  
+Algorithm list '-Ethash':  
 Will mine anything but ethash
 
-Algorithm list: '-Ethash(3GB),-Kawpow'  
+Algorithm list '-Ethash(3GB),-Kawpow'  
 Will mine anything but Ethash (3GB DAG size only) or Kawpow (any DAG size)
 
-Algorithm list: '+Ethash':  
+Algorithm list '+Ethash':  
 Will mine only Ethash (any DAG size)
 
-Algorithm list: '+Ethash,+Kawpow(4GB)':  
+Algorithm list '+Ethash,+Kawpow(4GB)':  
 Will mine only Ethash (any DAG size) and Kawpow (only 4GB DAG size)
 
 Algorithm list blank:  
@@ -146,16 +146,16 @@ You must not combine '+' and '-' concurrently.
 This parameter is not case sensitive.
 
 #### Examples:
-Currency list: '-EVR':  
+Currency list '-EVR':  
 Will mine anything except EVR
 
-Currency list: '-EVR,-KIIRO':  
+Currency list '-EVR,-KIIRO':  
 Will mine anything except EVR and KIIRO
 
-Currency list: '+EVR':  
+Currency list '+EVR':  
 Will mine only EVR
 
-Currency list: '+EVR,+KIIRO':  
+Currency list '+EVR,+KIIRO':  
 Will mine only EVR and KIIRO
 
 Currency list blank:  
