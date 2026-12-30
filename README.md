@@ -48,7 +48,7 @@ UG-Miner code is partly based on
 <sup>(1)</sup> Optional installation of HWiNFO required, see [ConfigHWinfo64.pdf](<https://github.com/UselessGuru/UG-Miner/blob/main/ConfigHWinfo64.pdf>)
 
 <sup>(2)</sup> To use the pools auto-conversion to BTC registration with Kryptex is required.  
-    To For direct currency mining you need to add a wallet addresses for each currency you want to mine.
+    For direct currency mining you need to add a wallet address for each currency you want to mine.
 
 <sup>(3)</sup> Registration with NiceHash is required. For some countries private usage is no longer possible.  
 
@@ -77,7 +77,7 @@ It is recommended to run UG-Miner with local computer administrator privileges (
 UG-Miner polls the configured pools in regular intervals to get up-to-date pricing and coin availability information.  
 
 You must select at least one pool.  
-If you select several pools, then your earnings might be split across different pools. UG-Miner will always direct the miners to the pools with the highest earnings (or profit depending on your settings).  
+If you select several pools, then your earnings might get split across different pools. UG-Miner will always direct the miners to the pools with the highest earnings (or profit depending on your settings).  
 It is recommended to keep the number of configured pools to a minimum as this might dilute your earnings and it could take longer to reach the pools payout thresholds.
 
 #### Poolnames ending in *24h:
@@ -116,16 +116,16 @@ You must not combine '+' and '-' concurrently.
 This parameter is not case sensitive. 
 
 #### Examples:
-Algorithm list '-Ethash':  
+Algorithm list: '-Ethash':  
 Will mine anything but ethash
 
 Algorithm list: '-Ethash(3GB),-Kawpow'  
 Will mine anything but Ethash (3GB DAG size only) or Kawpow (any DAG size)
 
-Algorithm list '+Ethash':  
+Algorithm list: '+Ethash':  
 Will mine only Ethash (any DAG size)
 
-Algorithm list '+Ethash,+Kawpow(4GB)':  
+Algorithm list: '+Ethash,+Kawpow(4GB)':  
 Will mine only Ethash (any DAG size) and Kawpow (only 4GB DAG size)
 
 Algorithm list blank:  
@@ -146,16 +146,16 @@ You must not combine '+' and '-' concurrently.
 This parameter is not case sensitive.
 
 #### Examples:
-Currency list '-EVR':  
+Currency list: '-EVR':  
 Will mine anything except EVR
 
-Currency list '-EVR,-KIIRO':  
+Currency list: '-EVR,-KIIRO':  
 Will mine anything except EVR and KIIRO
 
-Currency list '+EVR':  
+Currency list: '+EVR':  
 Will mine only EVR
 
-Currency list '+EVR,+KIIRO':  
+Currency list: '+EVR,+KIIRO':  
 Will mine only EVR and KIIRO
 
 Currency list blank:  
