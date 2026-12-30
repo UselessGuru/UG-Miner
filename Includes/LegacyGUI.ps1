@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\LegacyGUI.psm1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 [Void][System.Reflection.Assembly]::Load("System.Windows.Forms")
@@ -1106,15 +1106,15 @@ $LegacyGUIelements.ContextMenuStrip.Add_ItemClicked(
                         Set-MinerReBenchmark $_
                     }
                     if ($Data.Count) { 
+                        if ($Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                         $Message = "Re-benchmark triggered for $($Data.Count) miner$(if ($Data.Count -ne 1) { "s" })."
                         Write-Message -Level Verbose "GUI: $Message" -Console $false
                         $Data = "$(($Data | Sort-Object) -join "`n")`n`n$Message"
-                        if ($Session.Config.DryRun -and $Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
+                        Update-TabControl
                     }
                     else { 
                         $Data = "No matching miners found."
                     }
-                    Update-TabControl
                     break
                 }
                 "Re-measure power consumption" { 
@@ -1124,11 +1124,11 @@ $LegacyGUIelements.ContextMenuStrip.Add_ItemClicked(
                         Set-MinerMeasurePowerConsumption $_ 
                     }
                     if ($Data.Count) { 
+                        if ($Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                         $Message = "Re-measure power consumption triggered for $($Data.Count) miner$(if ($Data.Count -ne 1) { "s" })."
                         Write-Message -Level Verbose "GUI: $Message" -Console $false
                         $Data = "$(($Data | Sort-Object) -join "`n")`n`n$Message"
                         Remove-Variable Message
-                        if ($Session.Config.DryRun -and $Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                         Update-TabControl
                     }
                     else { 
@@ -2041,7 +2041,6 @@ $LegacyGUIelements.Timer.Add_Tick(
                             $Session.RefreshTimestamp = (Get-Date -Format "G")
                             Remove-Variable Message
                             Update-GUIstatus
-                            $Session.Devices = Get-Device
                         }
 
                         Start-Brain @(Get-PoolBaseName $Session.Config.PoolName)
@@ -2051,6 +2050,9 @@ $LegacyGUIelements.Timer.Add_Tick(
                         $LegacyGUIelements.ButtonPause.Enabled = $true
                         $LegacyGUIelements.ButtonStop.Enabled = $true
                         if (-not $Session.MiningStatus) { $host.UI.RawUI.FlushInputBuffer() }
+
+                        $Session.Devices = Get-Device
+
                         break
                     }
                 }

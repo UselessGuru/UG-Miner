@@ -18,13 +18,13 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\APIServer.ps1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 using module .\Include.psm1
 
-$APIversion = "6.1.14"
+$APIversion = "6.1.16"
 
 (Get-Process -Id $PID).PriorityClass = "Normal"
 
@@ -477,6 +477,7 @@ while ($Session.APIversion -and $Server.IsListening) {
             }
             elseif ($Parameters.Miners -and $Parameters.Type -eq "Hashrate") { 
                 if ($Miners = Compare-Object -PassThru -IncludeEqual -ExcludeDifferent @($Session.Miners | Select-Object) @($Parameters.Miners | ConvertFrom-Json -ErrorAction Ignore | Select-Object) -Property Info) { 
+                    if ($Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                     $Data = @()
                     ($Miners | Sort-Object -Property Info).ForEach{ 
                         $Data += $_.Name
@@ -485,7 +486,6 @@ while ($Session.APIversion -and $Server.IsListening) {
                     $Message = "Re-benchmark triggered for $($Data.Count) miner$(if ($Data.Count -ne 1) { "s" })."
                     Write-Message -Level Verbose "Web GUI: $Message"
                     $Data = "$(($Data | Sort-Object) -join "`n")`n`n$Message"
-                    if ($Session.Config.DryRun -and $Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                 }
                 else { 
                     $Data = "No matching miner found."
@@ -495,6 +495,7 @@ while ($Session.APIversion -and $Server.IsListening) {
             }
             elseif ($Parameters.Miners -and $Parameters.Type -eq "PowerConsumption") { 
                 if ($Miners = Compare-Object -PassThru -IncludeEqual -ExcludeDifferent @($Session.Miners | Select-Object) @($Parameters.Miners | ConvertFrom-Json -ErrorAction Ignore | Select-Object) -Property Info) { 
+                    if ($Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                     $Data = @()
                     ($Miners | Sort-Object -Property Info).ForEach{ 
                         $Data += $_.Name
@@ -503,7 +504,6 @@ while ($Session.APIversion -and $Server.IsListening) {
                     $Message = "Re-measure power consumption triggered for $($Data.Count) miner$(if ($Data.Count -ne 1) { "s" })."
                     Write-Message -Level Verbose "Web GUI: $Message"
                     $Data = "$(($Data | Sort-Object) -join "`n")`n`n$Message"
-                    if ($Session.Config.DryRun -and $Session.NewMiningStatus -eq "Running") { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime() }
                 }
                 else { 
                     $Data = "No matching miners found."

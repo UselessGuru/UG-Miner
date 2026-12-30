@@ -1,3 +1,11 @@
+Changelog UG-Miner 6.9.17 2026/12/30
+====================================
+
+Improvements:
+- Core: Minor performance improvements
+- Core: Remove obsolete code
+
+
 Changelog UG-Miner 6.9.16 2026/12/27
 ====================================
 

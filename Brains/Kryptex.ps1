@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Brains\Kryptex.ps1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 using module ..\Includes\Include.psm1
@@ -31,7 +31,7 @@ using module ..\Includes\Include.psm1
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $BrainDataFile = "$PWD\Data\BrainData_$Name.json"
 
-$Headers = @{ "Accept" = "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8"; "Cache-Control" = "no-cache" }
+$Headers = @{ "Accept" = "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8"; "Cache-Control" = "no-cache"; "Accept-Encoding" = "gzip" }
 $Useragent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36"
 
 $PoolObjects = @()

@@ -18,7 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 Version:        6.9.15
-Version date:   2026/12/27
+Version date:   2026/12/30
 #>
 
 # Efficiency improvement for 30xx, 40xx, and 50xx series

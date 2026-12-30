@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 $Global:DebugPreference       = "SilentlyContinue"
@@ -1309,6 +1309,7 @@ function Start-CoreCycle {
         Clear-Miners
         Clear-Pools
         $Session.Remove("PoolDataCollectedTimeStamp")
+        $Session.CycleStarts = @()
 
         $Global:CoreCycleRunspace | Add-Member Job ($Global:CoreCycleRunspace.PowerShell.BeginInvoke()) -Force
         $Global:CoreCycleRunspace | Add-Member StartTime ([DateTime]::Now.ToUniversalTime()) -Force
@@ -1873,7 +1874,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.16
+    # ZPool24hr & ZPoolPlus removed in v6.9.17
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"
@@ -2818,7 +2819,7 @@ function Get-Device {
                     }
                 )
             }
-            Remove-Variable CimBytes, Counter, DxgiAdapters, DxgiBytes, DxMatch, FreeBytes, MemByLuid, RegBytes, TotalBytes, UsedBytes
+            Remove-Variable CimBytes, Counter, DxgiBytes, DxMatch, FreeBytes, RegBytes, TotalBytes, UsedBytes
 
             $Device.Id             = [UInt16]$Id
             $Device.Type_Id        = [UInt16]$Type_Id.($Device.Type)
@@ -2844,7 +2845,7 @@ function Get-Device {
             # $Device.PNP = $Device_PNP
             # $Device.Reg = $Device_Reg
         }
-        Remove-Variable UsedDxgiIndices -ErrorAction Ignore
+        Remove-Variable DxgiAdapters, MemByLuid, UsedDxgiIndices -ErrorAction Ignore
     }
     catch { 
         Write-Message -Level Warn "WDDM device detection has failed: $($_.Exception.Message)"
@@ -4396,6 +4397,16 @@ function Read-Config {
         $Session.Config.MinerBaseAPIport = $Session.Config.APIport + 1
 
         if ($Session.APIport -and $Session.Config.APIport -ne $Session.APIport) { $Session.RefreshNeeded = $true }
+
+        $Session.Devices.Where{ $_.State -ne [DeviceState]::Unsupported }.ForEach{ if ($_.Name -in $Session.Config.ExcludeDeviceName) { $_.State = [DeviceState]::Disabled } else { $_.State = [DeviceState]::Enabled } }
+
+        # Set enabled devices
+        $Session.EnabledDevices = @($Session.Devices.Where{ $_.State -eq [DeviceState]::Enabled }.ForEach{ $_ | Select-Object -Property * })
+        # Model name must not contain spaces
+        $Session.EnabledDevices.ForEach{ 
+            $_.Model = $_.Model -replace " "
+            if ($_.Type -eq "GPU") { $_.Type = $_.Vendor } # For GPUs set type equal to vendor
+        }
     }
 }
 

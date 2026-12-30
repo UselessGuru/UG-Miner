@@ -37,6 +37,7 @@
   "BGCO": "SHA256",
   "BKC": "SHA256",
   "BLC": "Blakecoin",
+  "BLZ": "Scrypt",
   "BNB": "Token",
   "BONC": "Scrypt",
   "BOSKA": "Scrypt",

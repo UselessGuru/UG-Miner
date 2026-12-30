@@ -15,6 +15,9 @@
 
       $("#btn-miningpause").click(function () {
         $("body").css("cursor", "wait");
+        document.getElementById('btn-miningpause').disabled = true;
+        document.getElementById('btn-miningstart').disabled = true;
+        document.getElementById('btn-miningstop').disabled = true;
         $.ajax({
           async: false,
           dataType: "json",
@@ -34,6 +37,9 @@
 
       $("#btn-miningstart").click(function () {
         $("body").css("cursor", "wait");
+        document.getElementById('btn-miningpause').disabled = true;
+        document.getElementById('btn-miningstart').disabled = true;
+        document.getElementById('btn-miningstop').disabled = true;
         $.ajax({
           async: false,
           dataType: "json",
@@ -53,6 +59,9 @@
 
       $("#btn-miningstop").click(function () {
         $("body").css("cursor", "wait");
+        document.getElementById('btn-miningpause').disabled = true;
+        document.getElementById('btn-miningstart').disabled = true;
+        document.getElementById('btn-miningstop').disabled = true;
         $.ajax({
           async: false,
           dataType: "json",

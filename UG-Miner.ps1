@@ -18,8 +18,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           UG-Miner.ps1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 using module .\Includes\Include.psm1
@@ -326,7 +326,7 @@ $Session.Branding = @{
     BrandName    = "UG-Miner"
     BrandWebSite = "https://github.com/UselessGuru/UG-Miner"
     ProductLabel = "UG-Miner"
-    Version      = [System.Version]"6.9.16"
+    Version      = [System.Version]"6.9.17"
 }
 $Session.ScriptStartTime = (Get-Process -Id $PID).StartTime.ToUniversalTime()
 
@@ -868,6 +868,13 @@ if ($Session.Devices.Where{ $_.Type -eq "GPU" -and $_.Vendor -eq "AMD" }.OpenCL.
     Write-Message -Level Error "Please create the missing registry key as described in https://github.com/ethereum-mining/ethminer/issues/2001#issuecomment-662288143. $($Session.Branding.ProductLabel) will shut down."
     (New-Object -ComObject Wscript.Shell).Popup("The OpenCL driver installation for AMD GPU devices is incomplete.`nPlease create the missing registry key as described here:`n`nhttps://github.com/ethereum-mining/ethminer/issues/2001#issuecomment-662288143`n`n$($Session.Branding.ProductLabel) will shut down.", 0, "Terminating error - cannot continue!", 4112) | Out-Null
     exit
+}
+# Set enabled devices
+$Session.EnabledDevices = @($Session.Devices.Where{ $_.State -eq [DeviceState]::Enabled }.ForEach{ $_ | Select-Object -Property * })
+# Model name must not contain spaces
+$Session.EnabledDevices.ForEach{ 
+    $_.Model = $_.Model -replace " "
+    if ($_.Type -eq "GPU") { $_.Type = $_.Vendor } # For GPUs set type equal to vendor
 }
 
 # Build driver version table

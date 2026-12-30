@@ -19,8 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.16
-Version date:   2026/12/27
+Version:        6.9.17
+Version date:   2026/12/30
 #>
 
 using module .\Include.psm1
@@ -45,6 +45,23 @@ try {
         # Read exchange rates when FIAT currency has changed
         if ($Session.Config.FIATcurrency -notin $Session.AllCurrencies -or $Session.KryptexCurrenciesUpdated -gt $Session.RatesUpdated) { Get-Rate }
 
+        if (-not $Session.EnabledDevices) { 
+            $Message = "No enabled devices - will retry in $($Session.Config.Interval) seconds..."
+            Write-Message -Level Warn $Message
+            $Session.Summary = $Message
+            Remove-Variable Message
+
+            Clear-Pools
+            Clear-Miners
+
+            $Session.RefreshNeeded = $true
+
+            Start-Sleep -Seconds $Session.Config.Interval
+
+            Write-Message -Level Info "Ending cycle."
+            continue
+        }
+
         $Session.CoreLoopCounter ++
         $Session.EndCycleMessage = ""
 
@@ -52,9 +69,8 @@ try {
         $Session.Timer = [DateTime]::Now.ToUniversalTime()
 
         $Session.BeginCycleTime = $Session.Timer
-        $Session.EndCycleTime   = if (-not $Session.EndCycleTime -or $Session.EndCycleTime -lt $Session.BeginCycleTime.AddSeconds(- 1)) { $Session.BeginCycleTime.AddSeconds($Session.Config.Interval) } else { $Session.EndCycleTime.AddSeconds($Session.Config.Interval) }
 
-        $Session.CycleStarts  = @($Session.CycleStarts | Sort-Object -Bottom (3, ($Session.Config.SyncWindow) | Measure-Object -Maximum).Maximum)
+        $Session.CycleStarts = @($Session.CycleStarts | Sort-Object -Bottom (3, ($Session.Config.SyncWindow) | Measure-Object -Maximum).Maximum)
         $Session.CycleStarts += $Session.Timer
 
         # Internet connection must be available
@@ -111,32 +127,6 @@ try {
         # Use values from config
         $Session.BenchmarkAllPoolAlgorithmCombinations = $Session.Config.BenchmarkAllPoolAlgorithmCombinations
         $Session.PoolsTimeout = [Math]::Floor($Session.Config.PoolsTimeout)
-
-        $Session.Devices.Where{ $_.State -ne [DeviceState]::Unsupported }.ForEach{ if ($_.Name -in $Session.Config.ExcludeDeviceName) { $_.State = [DeviceState]::Disabled } else { $_.State = [DeviceState]::Enabled } }
-        $Session.EnabledDevices = @($Session.Devices.Where{ $_.State -eq [DeviceState]::Enabled }.ForEach{ $_ | Select-Object -Property * })
-        if (-not $Session.EnabledDevices) { 
-            $Message = "No enabled devices - will retry in $($Session.Config.Interval) seconds..."
-            Write-Message -Level Warn $Message
-            $Session.Summary = $Message
-            Remove-Variable Message
-
-            Clear-Pools
-            Clear-Miners
-
-            $Session.RefreshNeeded = $true
-
-            Start-Sleep -Seconds $Session.Config.Interval
-
-            Write-Message -Level Info "Ending cycle."
-            continue
-        }
-
-        # Update enabled devices
-        $Session.EnabledDevices.ForEach{ 
-            # Miner name must not contain spaces
-            $_.Model = $_.Model -replace " "
-            if ($_.Type -eq "GPU") { $_.Type = $_.Vendor } # For GPUs set type equal to vendor
-        }
         #endregion
 
         #region Power cost preparations
@@ -314,13 +304,12 @@ try {
         # Start brain background jobs
         Start-Brain @(Get-PoolBaseName $Session.Config.PoolName)
 
-        #region Skip some stuff when
-        # - not donating and
-        # - configuration unchanged and
-        # - we have pools and
-        # - the previous cycle was less than a cycle duration
-        if ($Session.Donation.Running -or $Session.ConfigTimestamp -gt $Session.Timer -or -not $Session.Pools -or $Session.PoolDataCollectedTimeStamp.AddSeconds($Session.Config.Interval) -lt $Session.Timer) { 
-
+        #region Fast track; do some extra stuff when any of these is true:
+        # - running donation
+        # - configuration changed
+        # - no pools
+        # - previous loop less than $Interval seconds
+        if ($Session.Donation.Running -or $Session.ConfigTimestamp -gt $Session.Timer -or -not $Session.Pools -or $Session.CycleStarts.Count -lt 2 -or $Session.CycleStarts[-2].AddSeconds($Session.Config.Interval) -lt $Session.CycleStarts[-1]) { 
             # Check for new version
             if (-not $Session.Donation.Running -and $Session.Config.AutoUpdateCheckInterval -and $Session.CheckedForUpdate -lt [DateTime]::Now.AddDays(-$Session.Config.AutoUpdateCheckInterval)) { Get-Version }
 
@@ -920,9 +909,6 @@ try {
         # Pre-calculate lookup sets outside the loop to avoid repeating work
         $AllowedPoolNames = [System.Collections.Generic.SortedSet[String]]::new([String[]]$Session.Config.PoolName, [System.StringComparer]::OrdinalIgnoreCase)
 
-        # Threshold date for age check
-        $AgeThreshold = $Session.BeginCycleTime.AddDays(-1)
-
         foreach ($Miner in $Miners) { 
             # Default state
             $FlagToBeRemoved = $false
@@ -957,7 +943,7 @@ try {
                 $Miner.SideIndicator = "!"
             }
         }
-        Remove-Variable AgeThreshold, AllowedPoolNames, DeviceMap, DeviceName, Key, MustFlagAsUnavailable, Variant -ErrorAction Ignore
+        Remove-Variable AllowedPoolNames, DeviceMap, DeviceName, Key, MustFlagAsUnavailable, Variant -ErrorAction Ignore
         #endregion
 
         #region Filter miners
@@ -1454,7 +1440,7 @@ try {
         # endregion
 
         #region Write summary
-        $Session.MinersBest.Where{ $_.Benchmark -or $_.MeasurePowerConsumption }.ForEach{ 
+        $Session.MinersBenchmarkingOrMeasuring.ForEach{ 
             $Message = "$(if ($_.Benchmark) { "Benchmarking" })$(if ($_.Benchmark -and $_.MeasurePowerConsumption) { " and measuring power consumption" } elseif ($_.MeasurePowerConsumption) { "Measuring power consumption" })"
             Write-Message -Level Verbose "$Message for miner '$($_.Info)' in progress [attempt $($_.Activated) of $($Session.WatchdogCount + 1); min. $($_.MinDataSample) sample$(if ($Min_er.MinDataSample -ne 1) { "s" })]..."
         }
@@ -1516,9 +1502,9 @@ try {
 
         #region Waiting loop
         Write-Message -Level Info "Collecting miner data while waiting for end of cycle..."
-
         # Ensure a full cycle on first loop
-        if ($Session.CycleStarts.Count -eq 1) { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime().AddSeconds($Session.Config.Interval) }
+        if (-not $Session.EndCycleTime) { $Session.EndCycleTime = [DateTime]::Now.ToUniversalTime().AddSeconds($Session.Config.Interval) }
+        elseif (-not $Session.Donation.Running) { $Session.EndCycleTime = $Session.BeginCycleTime.AddSeconds($Session.Config.Interval) }
 
         $LoopDuration = if ($Session.Config.DryRun -and $Session.Config.BenchmarkAllPoolAlgorithmCombinations) { 0.5 } else { 1 }
         $NextLoopStart = ([DateTime]::Now).AddSeconds($LoopDuration)
