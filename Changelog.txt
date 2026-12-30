@@ -5,6 +5,9 @@ Improvements:
 - Core: Minor performance improvements
 - Core: Remove obsolete code
 
+Miner changes:
+- Hoominer-v0.7.0 (update)
+
 
 Changelog UG-Miner 6.9.16 2026/12/27
 ====================================
