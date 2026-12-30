@@ -3,7 +3,7 @@
 UG-Miner monitors mining pools in real-time in order to find the most profitable algorithm  
 and runs the most profitable miner.
 
-Version 6.9.17 / Updated 2026/12/30
+Version 6.9.18 / Updated 2026/12/30
 
 Copyright (c) 2018-2026 UselessGuru
 
@@ -48,7 +48,7 @@ UG-Miner code is partly based on
 <sup>(1)</sup> Optional installation of HWiNFO required, see [ConfigHWinfo64.pdf](<https://github.com/UselessGuru/UG-Miner/blob/main/ConfigHWinfo64.pdf>)
 
 <sup>(2)</sup> To use the pools auto-conversion to BTC registration with Kryptex is required.  
-    To For direct currency minig you need to add a wallet addresses for each currency you want to mine.
+    To For direct currency mining you need to add a wallet addresses for each currency you want to mine.
 
 <sup>(3)</sup> Registration with NiceHash is required. For some countries private usage is no longer possible.  
 
