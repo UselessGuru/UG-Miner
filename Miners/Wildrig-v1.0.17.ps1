@@ -17,21 +17,19 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.17
+Version:        6.9.18
 Version date:   2026/12/30
 #>
 
-# improved pearlhash power efficiency for NVIDIA Blackwell gpu's
-# improved pearlhash for NVIDIA Data Center gpu's like H100/H200/B200
-# fixed pearlhash kernel 2 regression and improved further for NVIDIA Turing gpu's like 2080Ti/CMP50HX
-# improved quantus for NVIDIA gpu's
-# fixed high stales amount for quantus
-# fixed some rare bug in quantus for NVIDIA gpu's
-# fixed incorrect gpu id of crashed gpu in HiveOS interface
+# slightly better pearlhash power efficiency for NVIDIA Blackwell gpu's
+# improved pearlhash for NVIDIA CMP170HX, Tesla V100 and AMD gpu's
+# significantly improved qhash for NVIDIA, AMD and Intel gpu's
+# improved  quantus for NVIDIA Blackwell gpu's
+# improved noid for NVIDIA gpu's
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ ($_.Type -eq "AMD" -and $_.OpenCL.ClVersion -match "OpenCL C [1.2|2\.\d+]" -and $_.Architecture -notmatch "^GCN?$") -or $_.Type -eq "INTEL" -or ($_.OpenCL.ComputeCapability -ge "7.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"452.39.00" -and $_.Model -notmatch "^MX\d.+") })) { return }
 
-$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.15/wildrig-ng-windows-1.0.15.zip"
+$URL = "https://github.com/andru-kun/wildrig-ng/releases/download/1.0.17/wildrig-ng-windows-1.0.17.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\wildrig-ng.exe"
 $DeviceEnumerator = "Type_Slot"
