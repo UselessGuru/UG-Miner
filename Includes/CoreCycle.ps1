@@ -19,7 +19,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
-Version:        6.9.17
+Version:        6.9.18
 Version date:   2026/12/30
 #>
 
@@ -309,7 +309,8 @@ try {
         # - configuration changed
         # - no pools
         # - previous loop less than $Interval seconds
-        if ($Session.Donation.Running -or $Session.ConfigTimestamp -gt $Session.Timer -or -not $Session.Pools -or $Session.CycleStarts.Count -lt 2 -or $Session.CycleStarts[-2].AddSeconds($Session.Config.Interval) -lt $Session.CycleStarts[-1]) { 
+        if ($Session.Donation.Running -or $Session.ConfigTimestamp -gt $Session.Timer -or -not $Session.Pools -or [DateTime]::Now.ToUniversalTime() -gt $Session.ShortTrackTimer.AddSeconds($Session.Config.Interval)) { 
+            $Session.ShortTrackTimer = $Session.Timer
             # Check for new version
             if (-not $Session.Donation.Running -and $Session.Config.AutoUpdateCheckInterval -and $Session.CheckedForUpdate -lt [DateTime]::Now.AddDays(-$Session.Config.AutoUpdateCheckInterval)) { Get-Version }
 
@@ -1440,7 +1441,7 @@ try {
         # endregion
 
         #region Write summary
-        $Session.MinersBenchmarkingOrMeasuring.ForEach{ 
+        $Session.MinersBest.Where{ $_.Benchmark -or $_.MeasurePowerConsumption }.ForEach{ 
             $Message = "$(if ($_.Benchmark) { "Benchmarking" })$(if ($_.Benchmark -and $_.MeasurePowerConsumption) { " and measuring power consumption" } elseif ($_.MeasurePowerConsumption) { "Measuring power consumption" })"
             Write-Message -Level Verbose "$Message for miner '$($_.Info)' in progress [attempt $($_.Activated) of $($Session.WatchdogCount + 1); min. $($_.MinDataSample) sample$(if ($Min_er.MinDataSample -ne 1) { "s" })]..."
         }
