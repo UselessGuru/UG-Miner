@@ -1,4 +1,4 @@
-Changelog UG-Miner 6.9.18 2027/01/??
+Changelog UG-Miner 6.9.18 2027/01/01
 ====================================
 
 Miner changes:
