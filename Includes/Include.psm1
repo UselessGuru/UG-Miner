@@ -18,7 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 File:           \Includes\include.ps1
-Version:        6.9.18
+Version:        6.9.19
 Version date:   2027/01/01
 #>
 
@@ -1874,7 +1874,7 @@ function Update-ConfigFile {
     }
     $Config.Remove("NiceHashWalletIsInternal")
 
-    # ZPool24hr & ZPoolPlus removed in v6.9.18
+    # ZPool24hr & ZPoolPlus removed in v6.9.0
     if ($Config.PoolName -match "ZPool24hr|ZPoolPlus") { 
         Write-Message -Level Warn "Configuration changed during update (Pool 'ZPool24hr' & 'ZPoolPlus' removed)."
         $Session.ConfigurationHasChangedDuringUpdate += "- Pool 'ZPool24hr' & 'ZPoolPlus' removed"
@@ -2692,23 +2692,9 @@ function Get-Device {
     $UnsupportedCPUVendorID = 100
     $UnsupportedGPUVendorID = 100
 
-    # Collect DXGI adapters, WDDM memory counters, and active monitors (safe if native type isn't loaded)
+    # Collect DXGI adapters & WDDM memory counters
     $DxgiAdapters = @()
-    $Targets      = @()
-    if ('GpuUnifiedNative' -as [Type]) {
-        $DxgiAdapters = @([GpuUnifiedNative]::GetDxgiAdapters())
-        $Targets      = @([GpuUnifiedNative]::GetActiveTargets())
-    }
-
-    # Index active monitors by LUID
-    $MonitorsByLuid = @{ }
-    foreach ($Target in $Targets) {
-        if (-not $MonitorsByLuid.ContainsKey($Target.LuidKey)) {
-            $MonitorsByLuid[$Target.LuidKey] = [System.Collections.Generic.HashSet[string]]::new()
-        }
-        [Void]$MonitorsByLuid[$Target.LuidKey].Add($Target.MonitorName)
-    }
-    Remove-Variable Target, Targets -ErrorAction Ignore
+    if ('GpuUnifiedNative' -as [Type]) { $DxgiAdapters = @([GpuUnifiedNative]::GetDxgiAdapters()) }
 
     # Index WDDM memory counters by LUID
     $MemCounters = @(Get-CimInstance -Namespace root\cimv2 -ClassName Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory -ErrorAction SilentlyContinue)
