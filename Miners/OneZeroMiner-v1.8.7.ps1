@@ -17,7 +17,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.15
+Version:        6.9.19
 Version date:   2027/01/01
 #>
 
@@ -54,7 +54,7 @@ if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "AMD" -or ($_.Ty
 $URL = "https://github.com/OneZeroMiner/onezerominer/releases/download/v1.8.7/onezerominer-win64-1.8.7.zip"
 $Name = [String](Get-Item $MyInvocation.MyCommand.Path).BaseName
 $Path = "Bin\$Name\onezerominer.exe"
-$DeviceEnumerator = "Bus_Type_Index"
+$DeviceEnumerator = "Type_Index"
 
 # Keep 1.8.7 for algorithm DynexSolve
 
