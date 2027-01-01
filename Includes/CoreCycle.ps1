@@ -20,7 +20,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 Product:        UG-Miner
 File:           \Includes\CoreCycle_dev.ps1
 Version:        6.9.18
-Version date:   2026/12/30
+Version date:   2027/01/01
 #>
 
 using module .\Include.psm1

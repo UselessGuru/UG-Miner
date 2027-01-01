@@ -1,3 +1,12 @@
+Changelog UG-Miner 6.9.18 2027/01/??
+====================================
+
+Miner changes:
+- OneZeroMiner-v1.8.9 (update)
+- SRBMinerMulti-v4.0.1 (update)
+- Wildrig-v1.0.17 (update)
+
+
 Changelog UG-Miner 6.9.17 2026/12/30
 ====================================
 
@@ -7,7 +16,6 @@ Improvements:
 
 Miner changes:
 - Hoominer-v0.7.0 (update)
-
 
 Changelog UG-Miner 6.9.16 2026/12/27
 ====================================

@@ -18,7 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 <#
 Product:        UG-Miner
 Version:        6.9.18
-Version date:   2026/12/30
+Version date:   2027/01/01
 #>
 
 #  Added new 'pearlhash' kernels ('--gpu-kernel 2') for NV 3000, 4000 and 5000 series GPUs*

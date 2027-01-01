@@ -17,24 +17,16 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 <#
 Product:        UG-Miner
-Version:        6.9.17
-Version date:   2026/12/30
+Version:        6.9.18
+Version date:   2027/01/01
 #>
 
-# Pearlhash efficiency improvement for 20xx, 30xx, 40xx, and 50xx cards
-# Quantus performance improvement 
-# Improvements to --power-save especially for 30xx and 40xx series.
-# Trying all 3 levels is highly recommended(eg: --power-save 2)
 
-# Added new oc options --vcore-lock, --fabric-ratio(xbar), and --fabric-min-voltage. 
-# --vcore-lock can go below the minimum voltage of the card.
-# --fabric-min-voltage is only available for dual rail cards(eg: 5070 ti )
-# example : --vcore-lock 770 --fabric-ratio 0.45 --fabric-min-voltage 650
-
-# Added new console stats(pool hashrate, average latency, ...)
-# Added per device support for --core-delay. This is now a per device list and can be skipped with 0 or *. Example: --core-delay 0,10 
-# Removed Dynex and Zil algos
-# Multiple bug fixes 
+# Significant pearlhash performance improvement for 20xx, 30xx, and 40xx series.
+# 5 to 10% more hashrate with up to 15% better efficiency for 20xx series and CMP 40/50 HX!
+# 5 to 10% more hashrate with about the same to 3% better efficiency for 30xx and 40xx series.
+# A new kernel(--kernel 3) has been added and is the default for these generations.
+# This is new and it needs OC tuning. It doesn't need memory bandwidth but testing both 405 and 810 is recommended. Also a slight fluctuation in performance is normal.
 
 if (-not ($Devices = $Session.EnabledDevices.Where{ $_.Type -eq "AMD" -or ($_.Type -eq "NVIDIA" -and $_.OpenCL.ComputeCapability -ge "6.0" -and $_.OpenCL.DriverVersion -ge [System.Version]"528.33.00") })) { return }
 
